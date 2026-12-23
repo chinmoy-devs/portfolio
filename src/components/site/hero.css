@@ -1,0 +1,259 @@
+/* The portrait box keeps the proportions of the original picture (1536 x 1024),
+   so the triangle and the cut-out line up. --w is its width, --b its gap to the bottom. */
+.hero {
+  height: 300svh;
+}
+.hero-stage {
+  --w: min(118vw, 74svh);
+  --b: max(260px, 39svh);
+  --robot: clamp(76px, 21vw, 150px);
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  background: var(--paper);
+}
+.hero-name {
+  position: absolute;
+  inset: max(76px, 11svh) 0 auto;
+  display: flex;
+  justify-content: center;
+  font-size: min(29.5vw, 24svh);
+  line-height: 0.8;
+  font-weight: 900;
+  font-stretch: 62%;
+  letter-spacing: -0.02em;
+}
+/* Cut above and below only: the letters stand closer together than their boxes */
+.hero-name > span {
+  clip-path: inset(0 -20%);
+  padding: 0.06em 0;
+  transform: translate3d(calc(var(--part) * var(--k) * 34vw), calc(var(--part) * -12svh), 0) rotate(calc(var(--part) * var(--k) * 12deg));
+}
+.hero-name b {
+  display: block;
+  font-weight: inherit;
+  animation: hero-rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes hero-rise {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+.hero-frame {
+  position: absolute;
+  left: 50%;
+  bottom: var(--b);
+  width: var(--w);
+  aspect-ratio: 1536 / 1024;
+  margin-left: calc(var(--w) / -2);
+}
+/* Centre of growth: 50% across, 668 / 1024 down the box */
+.hero-triangle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 65.2%;
+  transform: scale(var(--grow));
+}
+.hero-triangle path {
+  stroke-dasharray: 1.01 1.1;
+  stroke-linejoin: round;
+  animation: hero-draw 1.5s 0.25s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+@keyframes hero-draw {
+  from {
+    stroke-dashoffset: 1.01;
+  }
+}
+.hero-neon {
+  stroke: var(--blue);
+  stroke-width: 26;
+}
+.hero-core {
+  stroke-width: 9;
+  stroke: #fff;
+}
+.dark .hero-neon {
+  filter: blur(7px);
+  stroke-width: 34;
+}
+.hero-fill {
+  --cy: calc(100% - var(--b) - var(--w) * 0.2318);
+  position: absolute;
+  inset: 0;
+  background: var(--blue);
+  opacity: var(--fill);
+  clip-path: polygon(
+    50% calc(var(--cy) - var(--w) * 0.3906 * var(--grow)),
+    calc(50% + var(--w) * 0.3757 * var(--grow)) calc(var(--cy) + var(--w) * 0.1953 * var(--grow)),
+    calc(50% - var(--w) * 0.3757 * var(--grow)) calc(var(--cy) + var(--w) * 0.1953 * var(--grow))
+  );
+}
+/* Cuts the portrait off at the base line, so he sinks behind it */
+.hero-me {
+  position: absolute;
+  inset: -20% 0 7.4%;
+  overflow: hidden;
+}
+.hero-me img {
+  position: absolute;
+  left: 29.62%;
+  bottom: 0;
+  width: 42.97%;
+  height: auto;
+  max-width: none;
+  translate: calc(var(--mx) * 5px) 0;
+  transform: translateY(calc(var(--sink) * 104%));
+  animation: hero-stand 1.3s 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+@keyframes hero-stand {
+  from {
+    transform: translateY(104%);
+  }
+}
+
+.hero-robot {
+  position: absolute;
+  width: var(--robot);
+  transform: translate3d(
+      calc(var(--mx) * var(--d) * 1px + var(--fly) * var(--fx)),
+      calc(var(--my) * var(--d) * 1px + var(--fly) * var(--fy)),
+      0
+    )
+    rotate(calc(var(--fly) * var(--turn)));
+}
+.hero-robot > div {
+  animation: hero-pop 0.9s cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+}
+.hero-robot img {
+  width: 100%;
+  height: auto;
+  animation: robot-float 5s ease-in-out infinite alternate;
+}
+@keyframes hero-pop {
+  from {
+    transform: scale(0) rotate(-50deg);
+  }
+}
+.hero-robot-1 { left: 3%; bottom: calc(var(--b) + var(--w) * 0.33); --d: -22; --fx: -60vw; --fy: -40svh; --turn: -200deg; }
+.hero-robot-2 { right: 3%; bottom: calc(var(--b) + var(--w) * 0.36); --d: 26; --fx: 60vw; --fy: -44svh; --turn: 220deg; }
+.hero-robot-3 { left: 1%; bottom: calc(var(--b) + var(--w) * 0.02); --d: 34; --fx: -60vw; --fy: 30svh; --turn: -160deg; }
+.hero-robot-3 img { animation-delay: -2s; }
+.hero-robot-4 { right: 0; bottom: calc(var(--b) + var(--w) * 0.05); --d: -30; --fx: 60vw; --fy: 26svh; --turn: 160deg; }
+.hero-robot-4 img { animation-delay: -3.4s; }
+
+.hero-copy {
+  position: absolute;
+  opacity: calc(1 - var(--copy));
+  transform: translateY(calc(var(--copy) * -40px));
+}
+.hero-copy > * {
+  animation: hero-in 0.9s 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+.hero-copy-left {
+  --h: clamp(104px, 19vw, 150px);
+  inset: auto 20px calc(var(--b) - var(--h));
+  height: var(--h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hero-headline {
+  max-width: 14em;
+  text-align: center;
+  font-size: clamp(25px, 7.2vw, 46px);
+  line-height: 1.04;
+}
+.hero-copy-right {
+  inset: auto 20px max(18px, 4.5svh);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+}
+.hero-role {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 17px;
+  color: var(--soft);
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hero-socials {
+  display: flex;
+  margin-left: -6px;
+}
+
+@media (max-width: 767px) and (max-height: 720px) {
+  .hero-stage {
+    --w: min(112vw, 64svh);
+    --b: max(268px, 40svh);
+  }
+  .hero-copy-left {
+    bottom: calc(var(--b) - 88px);
+    height: 84px;
+  }
+  .hero-headline {
+    font-size: 23px;
+  }
+}
+/* Upright tablets keep the phone layout */
+@media (min-width: 768px) and (min-aspect-ratio: 1 / 1) {
+  .hero-stage {
+    --w: min(124svh, 92vw);
+    --b: 0px;
+    --robot: clamp(96px, 10.5vw, 168px);
+  }
+  .hero-name {
+    top: max(84px, 12svh);
+    font-size: min(16.2vw, 34svh);
+    font-stretch: 125%;
+    letter-spacing: -0.045em;
+  }
+  .hero-robot-1 { left: 23%; bottom: auto; top: 42svh; }
+  .hero-robot-2 { right: 27.5%; bottom: auto; top: 35svh; }
+  .hero-robot-3 { left: 3.5%; bottom: 4svh; }
+  .hero-robot-4 { right: 11%; bottom: 5svh; }
+  .hero-copy-left {
+    inset: auto auto 32svh clamp(16px, 3.4vw, 56px);
+    width: min(24vw, 400px);
+    height: auto;
+    display: block;
+  }
+  .hero-headline {
+    text-align: left;
+    font-size: clamp(22px, 2.35vw, 40px);
+  }
+  .hero-copy-right {
+    inset: auto clamp(16px, 3.4vw, 56px) 32svh auto;
+    width: min(22vw, 330px);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .hero-role {
+    flex-basis: auto;
+    text-align: left;
+    font-size: clamp(17px, 1.4vw, 21px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    height: 100svh;
+  }
+}

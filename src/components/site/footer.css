@@ -1,0 +1,83 @@
+.footer {
+  background: var(--blue);
+  color: #fff;
+  padding-top: clamp(56px, 9svh, 100px);
+  overflow: clip;
+}
+.footer-top {
+  display: grid;
+  gap: 34px;
+  padding: 0 clamp(20px, 5vw, 90px);
+}
+.footer-role {
+  max-width: 11em;
+  font-size: clamp(27px, 3.4vw, 54px);
+}
+.footer nav,
+.footer-social {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.footer nav a,
+.footer-social a {
+  padding: 9px 0;
+  font-size: 19px;
+  font-weight: 700;
+}
+.footer nav a:hover,
+.footer-social a:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.footer-copy {
+  --logo-d: #000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  padding: 34px clamp(20px, 5vw, 90px) 0;
+  font-size: 16px;
+}
+.footer-name {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(80px, 13vw, 190px);
+  font-size: 29vw;
+  font-weight: 900;
+  font-stretch: 62%;
+  letter-spacing: -0.02em;
+  line-height: 0.72;
+  user-select: none;
+}
+.footer-name > span {
+  position: relative;
+  padding-top: 0.03em;
+  clip-path: inset(0 -20%);
+}
+.footer-name b {
+  display: block;
+  font-weight: inherit;
+}
+.footer-robot {
+  position: absolute;
+  right: 12%;
+  bottom: 88%;
+  width: clamp(90px, 15vw, 220px);
+  overflow: hidden;
+}
+.footer-robot img {
+  width: 100%;
+  height: auto;
+}
+@media (min-width: 640px) {
+  .footer-top {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+  .footer-name {
+    font-size: 16.2vw;
+    font-stretch: 125%;
+    letter-spacing: -0.045em;
+  }
+}

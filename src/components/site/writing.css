@@ -1,0 +1,75 @@
+.writing {
+  padding: clamp(60px, 10svh, 120px) clamp(16px, 5vw, 90px) clamp(80px, 14svh, 160px);
+}
+.writing-head {
+  max-width: 1300px;
+  margin: 0 auto clamp(30px, 6svh, 70px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 22px;
+}
+.writing-pile {
+  max-width: 1300px;
+  margin: 0 auto;
+}
+.writing-pile > li {
+  position: sticky;
+  top: calc(max(80px, 12svh) + var(--i) * 16px);
+  padding-bottom: 12svh;
+}
+.writing-pile > li:last-child {
+  padding-bottom: 0;
+}
+.writing-sheet {
+  display: grid;
+  grid-template-rows: 0.8fr 1fr;
+  height: min(70svh, 600px);
+  min-height: 480px;
+  border-radius: 26px;
+  overflow: hidden;
+  background: var(--sheet);
+  color: var(--sheet-ink);
+  transform-origin: 50% 0;
+}
+.writing-pile > li:nth-child(4n + 1) { --sheet: #38dcff; --sheet-ink: #04202b; }
+.writing-pile > li:nth-child(4n + 2) { --sheet: #7d1f36; --sheet-ink: #ffe3e8; }
+.writing-pile > li:nth-child(4n + 3) { --sheet: #ded6ff; --sheet-ink: #1b1140; }
+.writing-pile > li:nth-child(4n + 4) { --sheet: #f56be6; --sheet-ink: #2c0329; }
+.writing-photo {
+  position: relative;
+}
+.writing-text {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 3.4vw, 54px);
+}
+.writing-text p {
+  font-size: clamp(15px, 1.3vw, 19px);
+  line-height: 1.5;
+}
+.writing-text .writing-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+}
+.writing-text h3 {
+  margin: 12px 0;
+  font-size: clamp(23px, 3.1vw, 50px);
+  line-height: 1.04;
+}
+.writing-text .writing-date {
+  margin-top: auto;
+  padding-top: 12px;
+  font-weight: 650;
+}
+@media (min-width: 900px) {
+  .writing-sheet {
+    grid-template: 100% / 1.15fr 1fr;
+  }
+  .writing-text {
+    order: -1;
+  }
+}

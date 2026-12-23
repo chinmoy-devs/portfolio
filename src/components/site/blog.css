@@ -1,0 +1,120 @@
+.blog {
+  max-width: 1480px;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: clamp(110px, 18svh, 190px) clamp(20px, 4.5vw, 80px) 120px;
+}
+.blog-head {
+  position: relative;
+}
+.blog-title {
+  font-size: clamp(46px, 9.4vw, 158px);
+  max-width: 8em;
+}
+.blog-head > p {
+  max-width: 34em;
+  margin-top: 24px;
+  font-size: clamp(17px, 1.5vw, 22px);
+  line-height: 1.5;
+  color: var(--soft);
+}
+.blog-robot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: clamp(80px, 17vw, 250px);
+  height: auto;
+  animation: robot-float 5s ease-in-out infinite alternate;
+}
+.blog-tools {
+  display: grid;
+  gap: 16px;
+  margin: clamp(36px, 7svh, 72px) 0 clamp(28px, 5svh, 50px);
+}
+.blog-search {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 3px solid currentColor;
+}
+.blog-search input {
+  width: 100%;
+  min-height: 60px;
+  font-size: clamp(18px, 1.8vw, 27px);
+  background: none;
+}
+.blog-search input:focus {
+  outline: none;
+}
+.blog-search:focus-within {
+  border-color: var(--blue);
+}
+.blog-search input::placeholder {
+  color: var(--soft);
+}
+.blog-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.blog-topics button {
+  min-height: 44px;
+  padding: 0 17px;
+  border-radius: 12px;
+  font-weight: 650;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+  cursor: pointer;
+}
+.blog-topics button[aria-pressed="true"] {
+  background: var(--ink-page);
+  color: var(--paper);
+}
+.blog-grid {
+  display: grid;
+  gap: 48px clamp(20px, 2.6vw, 44px);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+}
+.blog-photo {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 18px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--card);
+}
+.blog-topic {
+  font-weight: 700;
+  color: var(--label);
+}
+.blog-grid h2 {
+  margin: 6px 0 10px;
+  font-size: 25px;
+  line-height: 1.15;
+  font-weight: 750;
+  font-stretch: 108%;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.blog-grid p:not(.blog-topic) {
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--soft);
+}
+.blog-grid .blog-date {
+  margin-top: 12px;
+  font-weight: 600;
+}
+.blog-empty {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+  padding: 30px 0;
+  font-size: 22px;
+}
+@media (max-width: 767px) {
+  .blog-robot {
+    bottom: auto;
+    top: -64px;
+  }
+}

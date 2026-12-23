@@ -1,0 +1,41 @@
+.about {
+  height: 260svh;
+  background: var(--blue);
+  color: #fff;
+}
+.about-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 560px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 80px clamp(20px, 6vw, 110px) 24svh;
+}
+.about-text {
+  max-width: 1500px;
+  font-size: min(clamp(27px, 4.5vw, 78px), 7.4svh);
+  line-height: 1.1;
+  font-weight: 700;
+  font-stretch: 108%;
+  text-wrap: pretty;
+}
+.about-robot {
+  position: absolute;
+  right: 4vw;
+  bottom: 3svh;
+  width: min(22svh, 40vw);
+}
+.about-robot img {
+  width: 100%;
+  height: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .about {
+    height: auto;
+  }
+  .about-robot {
+    transform: none !important;
+  }
+}

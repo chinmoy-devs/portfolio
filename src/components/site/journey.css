@@ -1,0 +1,125 @@
+.journey {
+  padding: clamp(90px, 16svh, 180px) clamp(20px, 5vw, 90px) clamp(70px, 12svh, 140px);
+  overflow: clip;
+}
+.journey-head {
+  max-width: 1300px;
+  margin: 0 auto clamp(20px, 6svh, 70px);
+}
+.journey-track {
+  position: relative;
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 90px 0;
+}
+.journey-track > svg {
+  position: absolute;
+  inset: 0;
+}
+.journey-line {
+  stroke: var(--line);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.journey-line-done {
+  stroke: var(--blue);
+}
+.journey-robot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 0;
+  pointer-events: none;
+}
+.journey-robot img {
+  width: clamp(62px, 9vw, 130px);
+  height: auto;
+  max-width: none;
+  translate: -50% -58%;
+}
+.journey-track > ol {
+  display: grid;
+  gap: clamp(50px, 11svh, 120px);
+}
+.journey-track > ol > li {
+  position: relative;
+  padding-left: 70px;
+}
+.journey-stop {
+  position: absolute;
+  top: 34px;
+  left: 6px;
+  width: 24px;
+  height: 21px;
+  background: var(--soft);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  transition:
+    background 0.3s,
+    scale 0.6s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.journey-track > ol > li:nth-child(even) .journey-stop {
+  left: 22px;
+}
+li[data-reached="true"] > .journey-stop {
+  background: var(--blue);
+  scale: 1.5;
+}
+.journey article > p {
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.55;
+}
+.journey .journey-period {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 750;
+  color: var(--label);
+}
+.journey h3 {
+  margin: 8px 0 10px;
+  font-size: clamp(25px, 2.9vw, 46px);
+  line-height: 1.04;
+}
+.journey .journey-place {
+  margin-bottom: 12px;
+  color: var(--soft);
+  font-weight: 600;
+}
+.journey summary {
+  width: fit-content;
+  margin-top: 8px;
+  padding: 10px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+.journey details {
+  font-size: 16px;
+  line-height: 1.55;
+}
+.journey details ul {
+  padding-left: 1.2em;
+  list-style: disc;
+}
+.journey details p {
+  margin-top: 10px;
+  color: var(--soft);
+}
+@media (min-width: 900px) {
+  .journey-track > ol > li {
+    width: 50%;
+    padding: 0 0 0 130px;
+    margin-left: 50%;
+  }
+  .journey-track > ol > li:nth-child(even) {
+    margin-left: 0;
+    padding: 0 130px 0 0;
+  }
+  .journey-stop {
+    left: 40px;
+  }
+  .journey-track > ol > li:nth-child(even) .journey-stop {
+    left: auto;
+    right: 40px;
+  }
+}
