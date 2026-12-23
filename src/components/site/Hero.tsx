@@ -1,14 +1,16 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import Image from 'next/image';
-import { motion, useSpring, useTransform } from 'framer-motion';
+import { motion, useMotionValueEvent, useSpring, useTransform } from 'framer-motion';
 import { ArrowDown, Download } from 'lucide-react';
 import { FaGithub, FaLinkedin, FaWhatsapp } from 'react-icons/fa';
 import { PROFILE } from '@/data/profile';
-import { ease, seg } from '@/lib/motion/math';
+import { clamp, ease, lerp, seg } from '@/lib/motion/math';
 import { usePrefersReducedMotion, useStageProgress, vars } from '@/lib/motion/hooks';
 import { Magnetic } from '@/components/motion/Magnetic';
+import { About, PlainAbout } from './About';
+import { Film } from './Film';
 import { SiteLink } from './SiteLink';
 import './hero.css';
 
@@ -23,11 +25,29 @@ const SOCIALS = [
   ['WhatsApp', `https://wa.me/${PROFILE.whatsapp}`, FaWhatsapp],
 ] as const;
 
-/** The name parts, the robots leave, and the neon triangle grows until the page is inside it. */
+/** Share of the scroll that opens the portal. The rest is the film. */
+const OPENING = 0.2;
+/** [scroll, moment of the film]. It almost stands still while the portrait is complete. */
+const CUES = [[0.02, 0], [0.5, 0.52], [0.71, 0.79], [0.81, 0.845], [0.97, 1]];
+const momentAt = (p: number) => {
+  const k = Math.max(1, CUES.findIndex(([at], i) => i === CUES.length - 1 || p < at));
+  const [[a, from], [b, to]] = [CUES[k - 1], CUES[k]];
+  return lerp(from, to, clamp((p - a) / (b - a)));
+};
+
+/**
+ * The neon triangle is a portal: it grows until the page is inside it, a film flies on
+ * from there, and a second triangle opens onto the rest of the page.
+ */
 export function Hero() {
   const section = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
-  const progress = useStageProgress(section, ['start start', 'end end'], 0);
+  const scroll = useStageProgress(section, ['start start', 'end end'], 0);
+  const progress = useTransform(scroll, (p) => clamp(p / OPENING));
+  const moment = useTransform(scroll, momentAt);
+  // Shapes that cost a lot to paint are only there while they can be seen
+  const [part, setPart] = useState<'opening' | 'film' | 'exit'>('opening');
+  useMotionValueEvent(scroll, 'change', (p) => setPart(p < OPENING ? 'opening' : p < 0.87 ? 'film' : 'exit'));
   const mouseX = useSpring(0, FLOAT);
   const mouseY = useSpring(0, FLOAT);
 
@@ -38,6 +58,8 @@ export function Hero() {
     '--sink': useTransform(progress, (p) => seg(p, 0.16, 0.56, ease.in)),
     '--fill': useTransform(progress, (p) => seg(p, 0.03, 0.2)),
     '--grow': useTransform(progress, (p) => 1 + 9 * seg(p, 0.3, 0.92, ease.in3)),
+    '--still': useTransform(progress, (p) => 1 - seg(p, 0.3, 0.8)),
+    '--exit': useTransform(scroll, (p) => seg(p, 0.87, 1, ease.in3)),
     '--mx': mouseX,
     '--my': mouseY,
   });
@@ -52,7 +74,7 @@ export function Hero() {
         mouseY.set((e.clientY / window.innerHeight) * 2 - 1);
       }}
     >
-      <motion.div className="hero-stage" style={stage}>
+      <motion.div className="hero-stage" data-part={part} style={stage}>
         <h1 className="hero-name">
           <span className="sr-only">{PROFILE.name}</span>
           {NAME.map((letter, i) => (
@@ -62,7 +84,9 @@ export function Hero() {
           ))}
         </h1>
 
-        <div className="hero-fill" aria-hidden="true" />
+        <div className="hero-fill">
+          <Film moment={moment} />
+        </div>
         <div className="hero-frame">
           <svg viewBox="0 0 1536 1024" fill="none" aria-hidden="true" className="hero-triangle">
             <path d={TRIANGLE} pathLength="1" className="hero-neon" />
@@ -115,7 +139,11 @@ export function Hero() {
             ))}
           </div>
         </div>
+
+        <About progress={scroll} />
+        <div className="hero-exit" aria-hidden="true" />
       </motion.div>
+      <PlainAbout />
     </section>
   );
 }

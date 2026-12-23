@@ -2,8 +2,14 @@ export const PROFILE = {
   name: 'Chinmoy Datta',
   role: 'Full Stack Developer & Researcher',
   headline: 'Building intelligent, modern & scalable web experiences',
-  intro:
-    "Hi, I'm Chinmoy Datta. I engineer high-performance web systems, distributed architectures, and modern generative AI experiences using Next.js, TypeScript, and modern cloud stacks.",
+  /** One sentence or two, cut where the film may pause. */
+  introLines: [
+    "Hi, I'm Chinmoy Datta.",
+    'I engineer high-performance web systems,',
+    'distributed architectures,',
+    'and modern generative AI experiences',
+    'using Next.js, TypeScript, and modern cloud stacks.',
+  ],
   email: 'chinmoydattapriom@gmail.com',
   whatsapp: '8801758506585',
   github: 'https://github.com/chinmoy-devs',

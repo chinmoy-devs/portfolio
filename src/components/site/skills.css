@@ -1,5 +1,5 @@
 .skills {
-  height: 230svh;
+  height: 340svh;
 }
 .skills-stage {
   position: sticky;
@@ -57,10 +57,11 @@
     height: auto;
   }
 }
-/* The floating tools pass behind the title */
-.skills-stage > :first-child {
+/* Tools that cross the title on their way pass behind it */
+.skills-title {
+  align-self: flex-start;
   position: relative;
-  z-index: 1;
+  z-index: 30;
 }
 @media (max-width: 899px) {
   .skills .section-title {

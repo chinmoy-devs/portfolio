@@ -1,6 +1,5 @@
 import { Navbar } from '@/components/site/Navbar';
 import { Hero } from '@/components/site/Hero';
-import { About } from '@/components/site/About';
 import { Services } from '@/components/site/Services';
 import { Skills } from '@/components/site/Skills';
 import { Projects } from '@/components/site/Projects';
@@ -15,7 +14,6 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        <About />
         <Services />
         <Skills />
         <Projects />
