@@ -104,7 +104,9 @@ export function Room({ active, open, state, onOpen, onWarm, onClose, onTour }: P
     if (!matrix) return null;
     const at = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
     const hit = (e.target as Element).getAttribute('data-thing');
-    const [closest] = things.map(({ name, x, y }) => ({ name, d: Math.hypot(x - at.x, y - at.y) * matrix.a })).sort((a, b) => a.d - b.d);
+    // Labels stay on the screen (room.css), also when their thing is cut off by its edge
+    const edge = (view.w / 2 - 18) / view.unit;
+    const [closest] = things.map(({ name, x, y }) => ({ name, d: Math.hypot(clamp(x, -edge, edge) - at.x, y - at.y) * matrix.a })).sort((a, b) => a.d - b.d);
     const size = (name: string) => {
       const box = svg.current!.querySelector<SVGPathElement>(`[data-thing="${name}"]`)!.getBoundingClientRect();
       return Math.min(box.width, box.height);

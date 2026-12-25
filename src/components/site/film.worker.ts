@@ -608,8 +608,8 @@ function tickClip(now: Clip) {
 
 function setClip(url: string | null) {
   if (url) {
-    hurry(url);
     clip = fetchClip(url);
+    hurry(url);
     place = left = 0;
     rest = -1;
     closing = arrived = false;
@@ -678,48 +678,73 @@ function wake() {
 const downloads = new AbortController();
 const lightOf = (url: string) => url.replace('.film', '-small.film');
 
-/** The clip that was asked for. Until it is there, all other downloads are broken off, and go on from there afterwards. */
+/** The clip that was asked for. It is fetched before everything else. */
 let first: string | null = null;
-const held: (() => void)[] = [];
-const running = new Set<{ name: string; stop: AbortController }>();
 function hurry(url: string | null) {
   first = url;
-  if (url) for (const one of running) if (one.name !== url) one.stop.abort();
-  for (const go of held.splice(0)) go();
+  if (url && running && running.name !== url) running.stop.abort();
+  serve();
 }
 
-/** The bytes of a file, piece by piece. A download that was broken off goes on where it stopped. */
+/**
+ * One download at a time, in portions of well under a second: what a server has sent cannot be called back, and on a slow line
+ * a click would wait for all of it. The clip that was asked for goes first, then the light copies, then the large frames.
+ */
+let portion = 1 << 19;
+let running: { name: string; stop: AbortController } | null = null;
+const line: { url: string; name: string; go: () => void }[] = [];
+const rank = ({ url, name }: { url: string; name: string }) => (name === first ? 0 : url.endsWith('-small.film') ? 1 : 2);
+function serve() {
+  if (running || !line.length) return;
+  const one = line.reduce((best, other) => (rank(other) < rank(best) ? other : best));
+  line.splice(line.indexOf(one), 1);
+  running = { name: one.name, stop: new AbortController() };
+  one.go();
+}
+const turn = (url: string, name: string) =>
+  new Promise<void>((go) => {
+    line.push({ url, name, go });
+    serve();
+  });
+
+/** The bytes of a file, piece by piece. A portion that was broken off goes on where it stopped. */
 async function* pour(url: string, name: string) {
   let got = 0;
-  for (;;) {
-    while (first && first !== name) await new Promise<void>((go) => held.push(go));
-    if (downloads.signal.aborted) throw new Error('Not needed any more');
-    const one = { name, stop: new AbortController() };
-    running.add(one);
+  let whole = Infinity;
+  while (got < whole) {
+    await turn(url, name);
+    const { signal } = running!.stop;
     try {
+      if (downloads.signal.aborted) throw new Error('Not needed any more');
+      const from = got;
+      const began = performance.now();
       const response = await fetch(url, {
-        headers: got ? { range: `bytes=${got}-` } : undefined,
-        signal: one.stop.signal,
-        priority: first === name ? 'high' : 'auto',
+        headers: { range: `bytes=${from}-${from + portion - 1}` },
+        signal,
+        priority: name === first ? 'high' : 'auto',
       });
-      // It was broken off when the last byte had just come
-      if (got && response.status === 416) return;
+      if (from && response.status === 416) return;
       const reader = response.body?.getReader();
       if (!response.ok || !reader) throw new Error(`No film at ${url}`);
-      // A server that does not know ranges starts again: what is known already is left out
-      let skip = response.status === 206 ? 0 : got;
+      const part = response.status === 206;
+      if (part) whole = Number(response.headers.get('content-range')?.split('/')[1]) || Infinity;
+      // A server that does not know ranges sends all of it: what is known already is left out
+      let skip = part ? 0 : from;
       for (;;) {
         const { done, value } = await reader.read();
-        if (done) return;
+        if (done) break;
         const piece = value.subarray(Math.min(skip, value.length));
         skip -= value.length - piece.length;
         got += piece.length;
         if (piece.length) yield piece;
       }
+      if (!part) return;
+      if (got - from >= portion) portion = Math.round(Math.min(1 << 22, Math.max(1 << 17, ((got - from) / (performance.now() - began)) * 600)));
     } catch (error) {
-      if (!one.stop.signal.aborted || downloads.signal.aborted) throw error;
+      if (!signal.aborted || downloads.signal.aborted) throw error;
     } finally {
-      running.delete(one);
+      running = null;
+      serve();
     }
   }
 }
@@ -824,7 +849,7 @@ addEventListener('message', ({ data }: MessageEvent<FilmMessage>) => {
     wake();
   } else if ('freeze' in data) {
     downloads.abort();
-    for (const one of running) one.stop.abort();
+    running?.stop.abort();
   } else if ('warm' in data) fetchClip(data.warm);
   else if ('clip' in data) setClip(data.clip);
   else {
