@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { MotionValue } from 'framer-motion';
+import spots from '@/data/room-spots.json';
 import { filmView } from '@/lib/filmView';
 import { useDark, useMediaQuery, usePrefersReducedMotion } from '@/lib/motion/hooks';
 import type { FilmEvent, FilmMessage } from './film.worker';
@@ -46,7 +47,10 @@ export function Film({ moment, clip, warm, onEvent }: Props) {
       const worker = new Worker(new URL('./film.worker.ts', import.meta.url), { type: 'module' });
       const send = (message: FilmMessage, transfer: Transferable[] = []) => worker.postMessage(message, transfer);
       const shape = tall ? 'tall' : 'wide';
-      const measure = () => send({ size: filmView(box.clientWidth, box.clientHeight, shape).size });
+      const measure = () => {
+        const { size, zoom } = filmView(box.clientWidth, box.clientHeight, shape);
+        send({ size, zoom });
+      };
       const resize = new ResizeObserver(measure);
       const stop = moment.on('change', (value) => send({ moment: value }));
       const remove = () => {
@@ -89,8 +93,10 @@ export function Film({ moment, clip, warm, onEvent }: Props) {
       measure();
       resize.observe(box);
       send({ moment: moment.get() });
-      send({ canvas: offscreen, url: file(`${room}-${shape}.film`), robot: file('/robots/blue-1.webp') }, [offscreen]);
-      player.current = { send, file: (thing) => file(`${room}-${thing}-${shape}.film`) };
+      const fileOf = (thing: string) => file(`${room}-${thing}-${shape}.film`);
+      const ahead = Object.keys(spots[shape]).map(fileOf);
+      send({ canvas: offscreen, url: file(`${room}-${shape}.film`), robot: file(`/robots/room${dark ? '-night' : ''}.webp`), idle: fileOf('idle'), ahead }, [offscreen]);
+      player.current = { send, file: fileOf };
     };
     // After the first picture of the page, so the film never holds it up. A moment later
     // still: React mounts twice in development, and the first mount should not load anything
