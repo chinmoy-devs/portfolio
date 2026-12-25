@@ -1,0 +1,286 @@
+/* --u is the size of one pixel of the film on the screen */
+.room {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.room-spots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.room[data-usable] .room-spots {
+  pointer-events: auto;
+}
+.room-spots[data-over] {
+  cursor: pointer;
+}
+.room-spots path {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition: fill 0.18s, stroke 0.18s;
+}
+.room-spots path[data-on] {
+  fill: #ffffff2e;
+  stroke: #fff;
+}
+.room-labels {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, visibility 0.3s;
+}
+.room[data-usable] .room-labels {
+  opacity: 1;
+  visibility: visible;
+}
+.room-labels li {
+  position: absolute;
+  /* On a slim phone the edge of the room is cut off: its labels stay on the screen */
+  left: clamp(18px, 50% + var(--x) * var(--u), 100% - 18px);
+  top: calc(50% + var(--y) * var(--u));
+}
+.room-labels i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--blue);
+}
+.room-labels i::after {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: #fff;
+  content: "";
+  animation: room-ping 2.5s ease-out infinite;
+  animation-delay: inherit;
+}
+@keyframes room-ping {
+  from {
+    opacity: 0.8;
+  }
+  60%,
+  to {
+    opacity: 0;
+    transform: scale(2.7);
+  }
+}
+/* A label only shows for the thing under the pointer, or the one the keyboard is on */
+.room-labels button {
+  position: absolute;
+  bottom: 16px;
+  padding: 7px 14px;
+  color: #0b0d12;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: #fff;
+  border-radius: 99px;
+  opacity: 0;
+  translate: -50% 8px;
+  transition: opacity 0.18s, translate 0.25s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.room-labels li[data-on] {
+  z-index: 1;
+}
+.room-labels li[data-on] button {
+  opacity: 1;
+  translate: -50% 0;
+}
+.room-hint {
+  position: absolute;
+  left: clamp(20px, 5vw, 96px);
+  bottom: max(26px, 5svh);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 22px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 650;
+  white-space: nowrap;
+  background: #0b0d12;
+  border-radius: 99px;
+  opacity: 0;
+  translate: 0 24px;
+  transition: opacity 0.3s, translate 0.5s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.room-hint svg {
+  animation: room-wave 1.7s ease-in-out infinite alternate;
+}
+@keyframes room-wave {
+  from {
+    rotate: -16deg;
+  }
+  to {
+    rotate: 16deg;
+  }
+}
+.room[data-usable] .room-hint {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.room-card {
+  outline: none;
+  position: absolute;
+  z-index: 6;
+  top: max(84px, 50% - 38svh);
+  bottom: max(20px, 50% - 42svh);
+  right: clamp(20px, 5vw, 96px);
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 18px;
+  width: min(460px, 36vw);
+  height: fit-content;
+  max-height: calc(100% - 108px);
+  margin: auto 0;
+  padding: 34px 32px 32px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--ink-page);
+  font-size: 18px;
+  line-height: 1.45;
+  background: var(--card);
+  border-radius: 30px;
+  border-top: 12px solid var(--edge);
+  pointer-events: auto;
+  transform-origin: 0 60%;
+}
+.room-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+.room-card h2 {
+  padding-right: 44px;
+  font-size: clamp(28px, 2.7vw, 42px);
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.room-card h3 {
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.room-lead {
+  font-size: 20px;
+  font-weight: 700;
+}
+.room-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.room-list > li + li {
+  border-top: 1px solid var(--line);
+}
+.room-row {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  align-items: center;
+  column-gap: 12px;
+  padding: 9px 0;
+  line-height: 1.25;
+}
+.room-row i {
+  grid-row: span 2;
+  width: 14px;
+  height: 34px;
+  border-radius: 5px;
+}
+.room-row span:not(.demo-mark) {
+  grid-column: 2;
+  grid-row: 2;
+}
+.room-row .demo-mark {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+.room-row span:not(.demo-mark),
+.room-post > span {
+  color: var(--soft);
+  font-size: 16px;
+}
+.room-post .demo-mark {
+  margin-left: 6px;
+}
+.room-post {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 11px 0;
+  line-height: 1.28;
+}
+.room-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+/* Key caps */
+.room-keys li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1.5px var(--line), inset 0 -4px 0 var(--line);
+}
+.room-time {
+  font-size: clamp(48px, 5vw, 76px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* It would cover the buttons of the card */
+body:has(.room-card) .whatsapp-widget {
+  visibility: hidden;
+}
+
+@media (max-aspect-ratio: 4 / 5) {
+  .room-labels i {
+    width: 11px;
+    height: 11px;
+    margin: -5.5px;
+    border-width: 2px;
+  }
+  .room-labels i::after {
+    inset: -2px;
+  }
+  .room-hint {
+    right: 0;
+    left: 0;
+    bottom: max(96px, 13svh);
+    width: fit-content;
+    margin: 0 auto;
+  }
+  .room-card {
+    inset: auto 0 0;
+    width: auto;
+    max-height: 56%;
+    margin: 0;
+    padding: 26px 22px max(26px, env(safe-area-inset-bottom));
+    gap: 15px;
+    justify-content: flex-start;
+    font-size: 17px;
+    border-radius: 28px 28px 0 0;
+  }
+  .room-card > * {
+    flex-shrink: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room {
+    display: none;
+  }
+}

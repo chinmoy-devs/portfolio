@@ -44,7 +44,7 @@ export default function WhatsAppWidget() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 20, scale: 0.9 }}
-          className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-50 flex flex-col items-end gap-3 pointer-events-none"
+          className="whatsapp-widget fixed bottom-4 right-4 md:bottom-6 md:right-6 z-50 flex flex-col items-end gap-3 pointer-events-none"
         >
           {/* Chat Box */}
           <AnimatePresence>

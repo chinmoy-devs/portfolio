@@ -1,7 +1,15 @@
-// Renders the scroll film to public/film. A frame is about 3% larger than what the player shows,
-// which leaves room to move it between two frames. Needs Chrome and a folder with `npm i three@0.188.0`.
-// node tools/film/render.mjs <folder with node_modules/three> <wide|tall> <frames> [first,second,...]
-// A list of frames writes a contact sheet to that folder instead of the film.
+// Renders the film of the room (room.js) to public/film. A frame is about 3% larger than what the player
+// shows, which leaves room to move it between two frames. Needs Chrome and a folder with `npm i three@0.188.0`
+// and font.json (a three.js typeface of the letters in the room).
+//
+//   GPU=gl node tools/film/render.mjs <folder> <wide|tall> <frames>                  the scroll film (300 and 240 frames)
+//   GPU=gl CLIP=all MAKE=1 node tools/film/render.mjs <folder> <wide|tall> <frames>  the clips that play on a click,
+//                                                       and the outlines in src/data/room-spots.json
+//
+// NIGHT=1 in front of either makes the version for the dark theme.
+//
+// Previews go to the folder: a list of frames as the last argument (0,40,80) or CLIP=mug,lamp without MAKE,
+// then a list of moments (0 to 1 is the opening, 1 to 2 the part that repeats) and a scale (0.35).
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -12,29 +20,26 @@ const root = join(import.meta.dirname, '../..');
 const sharp = createRequire(join(root, 'package.json'))('sharp');
 const [, , work, shape, count, list, scale = '1'] = process.argv;
 const FRAMES = +count;
-const [w, h] = (shape === 'tall' ? [752, 1336] : [1984, 1116]).map((v) => Math.round(v * +scale));
+const name = process.env.SCENE ?? 'room';
+const night = !!process.env.NIGHT;
+const prefix = night ? `${name}-night` : name;
+const [w, h] = (shape === 'tall' ? [880, 1564] : [1984, 1116]).map((v) => Math.round(v * +scale));
 const picks = list ? list.split(',').map(Number) : null;
 
-const portrait = await sharp(join(root, 'public/hero-image/chinmoy-blue.webp'))
-  .extract({ left: 20, top: 0, width: 620, height: 600 })
-  .resize(186, 180)
-  .png()
-  .toBuffer();
-const photo = await sharp(join(root, 'public/hero-image/chinmoy-blue.webp'))
-  .extract({ left: 20, top: 0, width: 620, height: 600 })
-  .resize(1240, 1200, { kernel: 'lanczos3' })
-  .sharpen({ sigma: 1.1, m1: 0.6, m2: 1.6 })
-  .png()
-  .toBuffer();
-const robot = await sharp(join(root, 'public/robots/blue-1.webp')).resize(640).png().toBuffer();
+const photo = await sharp(join(import.meta.dirname, 'portrait.webp')).png().toBuffer();
+const robots = await Promise.all([1, 2, 3, 4].map((n) => sharp(join(root, `public/robots/blue-${n}.webp`)).resize(640).png().toBuffer()));
+const page = readFileSync(join(import.meta.dirname, 'scene.html'), 'utf8').replace('/scene.js', `/${name}.js`);
 const server = createServer((req, res) => {
   const path = req.url.split('?')[0];
   const type = path.endsWith('.html') ? 'text/html' : path.endsWith('.js') ? 'text/javascript' : 'image/png';
   try {
     const body =
-      path === '/portrait.png' ? portrait
-      : path === '/photo.png' ? photo
-      : path === '/robot.png' ? robot
+      path === '/photo.png' ? photo
+      : path === '/robot.png' ? robots[0]
+      : /^\/robot-\d/.test(path) ? robots[path[7] - 1]
+      : path === '/scene.html' ? page
+      : path === '/code.txt' ? readFileSync(join(root, 'src/components/site/swarm.worker.ts'))
+      : path === '/font.json' ? readFileSync(join(work, 'font.json'))
       : path.startsWith('/three/') ? readFileSync(join(work, 'node_modules', path))
       : readFileSync(join(import.meta.dirname, path));
     res.writeHead(200, { 'content-type': type }).end(body);
@@ -50,10 +55,10 @@ const exe = [
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
 ].find(existsSync);
 const profile = mkdtempSync(join(work, 'prof-'));
-const port = 9500 + Math.floor(Math.random() * 400);
+const port = 9500 + (process.pid % 400);
 const chrome = spawn(
   exe,
-  ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', 'about:blank'],
+  ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', ...(process.env.GPU ? [`--use-angle=${process.env.GPU}`, '--ignore-gpu-blocklist', '--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']), '--disable-gpu-watchdog', 'about:blank'],
   { stdio: 'ignore' }
 );
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -84,13 +89,15 @@ const cmd = (method, params = {}) => new Promise((r) => { waiting.set(++id, r); 
 const run = async (expression) => (await cmd('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result.value;
 await cmd('Runtime.enable');
 await cmd('Page.enable');
-await cmd('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/scene.html?w=${w}&h=${h}&over=${process.env.OVER ?? 1}` });
+await cmd('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/scene.html?w=${w}&h=${h}&over=${process.env.OVER ?? 1}&night=${night ? 1 : 0}` });
 for (let i = 0; i < 100 && !(await run('!!window.ready')); i++) await wait(400);
 console.log(shape, w, h, JSON.stringify(await run('window.ready')));
 
+console.log(await run("(() => { const g = document.createElement('canvas').getContext('webgl2'); const e = g && g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'none'; })()"));
 const started = Date.now();
-// The tunnel moves fast and gets most of the frames; the cloud and the portrait need fewer
-const share = [[0, 0], [0.52, 0.65], [0.79, 0.85], [0.845, 0.88], [1, 1]];
+// The start moves fast and gets most of the frames, the portrait stands almost still
+const STOP = 0.15;
+const share = [[0, 0], [STOP, Math.round(0.17 * (FRAMES - 1)) / (FRAMES - 1)], [0.52, 0.65], [0.79, 0.85], [0.845, 0.88], [1, 1]];
 const timeOf = (k) => {
   const i = share.findIndex(([, to], n) => n > 0 && k <= to);
   const [[t0, k0], [t1, k1]] = [share[i - 1], share[i]];
@@ -99,41 +106,140 @@ const timeOf = (k) => {
 const times = Array.from({ length: FRAMES }, (_, i) => timeOf(i / (FRAMES - 1)));
 const grab = async (i, robot = false) => Buffer.from(await run(`picture(${times[i]}, ${robot})`), 'base64');
 
-if (picks) {
+/** The size of the head, the head as JSON, then the parts. */
+const write = (file, head, parts) => {
+  const json = Buffer.from(JSON.stringify(head));
+  const size = Buffer.alloc(4);
+  size.writeUInt32LE(json.length, 0);
+  mkdirSync(join(root, 'public/film'), { recursive: true });
+  writeFileSync(join(root, 'public/film', file), Buffer.concat([size, json, ...parts]));
+  console.log(file, 'MB', (parts.reduce((sum, part) => sum + part.length, 0) / 1e6).toFixed(2), Math.round((Date.now() - started) / 1000) + 's');
+};
+/** Packs a picture. Small bright letters and thin edges stay sharp; dark pictures lose detail first, so they get more. */
+const pack = (picture, quality) => picture.sharpen({ sigma: 0.6, m1: 0.7, m2: 1.2 }).webp({ quality: quality + (night ? 6 : 0), effort: 4, smartSubsample: true }).toBuffer();
+const grabAt = async (t) => Buffer.from(await run(`picture(${t})`), 'base64');
+
+if (process.env.CLIP && process.env.MAKE) {
+  // What happens on a click: the flight to the thing, then the camera stands still. From there on
+  // only the piece of the picture that changes is kept, on top of the frame that ends the opening.
+  const [FLY, OPEN] = [26, 36];
+  // Here something moves too fast to be mixed from two frames: twice as many frames, shown as they are
+  const FAST = ['books', 'window', 'pc', 'clock'];
+  if (process.env.CLIP === 'all' && +scale === 1) {
+    const file = join(root, 'src/data/room-spots.json');
+    const all = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+    all[shape] = await run('spots()');
+    writeFileSync(file, JSON.stringify(all));
+  }
+  for (const clip of process.env.CLIP === 'all' ? await run('clips') : process.env.CLIP.split(',')) {
+    const fast = FAST.includes(clip);
+    const LOOP = fast ? 48 : 24;
+    await run(`setClip('${clip}')`);
+    const times = Array.from({ length: OPEN + LOOP }, (_, i) => +(i <= OPEN ? i / OPEN : 1 + (i - OPEN) / LOOP).toFixed(5));
+    const flight = [];
+    const still = [];
+    for (const [i, t] of times.entries()) {
+      const png = await grabAt(t);
+      if (i >= FLY) still.push(sharp(png).removeAlpha().raw().toBuffer());
+      // In the middle of the flight everything rushes past
+      else if (i > 2 && i < 17) flight.push(pack(sharp(png).resize(Math.round(w * 0.8)), 46));
+      else flight.push(pack(sharp(png), i ? 56 : 80));
+    }
+    const pixels = await Promise.all(still);
+    const base = pixels[OPEN - FLY];
+    let [x0, y0, x1, y1] = [w, h, 0, 0];
+    for (const other of pixels)
+      for (let y = 0; y < h; y += 2)
+        for (let x = 0; x < w; x += 2) {
+          const k = (y * w + x) * 3;
+          if (Math.abs(other[k] - base[k]) + Math.abs(other[k + 1] - base[k + 1]) + Math.abs(other[k + 2] - base[k + 2]) < 40) continue;
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+    const left = Math.max(0, x0 - 6);
+    const top = Math.max(0, y0 - 6);
+    const patch = [left, top, Math.min(w, x1 + 8) - left, Math.min(h, y1 + 8) - top];
+    const raw = { raw: { width: w, height: h, channels: 3 } };
+    const pieces = pixels.map((data, k) =>
+      k === OPEN - FLY
+        ? pack(sharp(data, raw), 82)
+        : pack(sharp(data, raw).extract({ left, top, width: patch[2], height: patch[3] }), fast ? 56 : 64)
+    );
+    const moves = [];
+    for (let i = 0; i < FLY - 1; i++) moves.push(await run(`motion(${times[i]}, ${times[i + 1]})`));
+    const robot = [];
+    for (const t of times) robot.push(await run(`robotAt(${t})`));
+    const parts = [...(await Promise.all(flight)), ...(await Promise.all(pieces))];
+    write(`${prefix}-${clip}-${shape}.film`, { width: w, height: h, fly: FLY, open: OPEN, fast, patch, moves, robot, sizes: parts.map((part) => part.length) }, parts);
+    console.log(clip, 'patch', patch.join(' '));
+  }
+} else if (process.env.CLIP) {
+  // Preview: some moments of some clips
+  const cells = [];
+  const names = process.env.CLIP === 'all' ? await run('clips') : process.env.CLIP.split(',');
+  const at = (list ?? '0.35,0.6,1,1.5').split(',').map(Number);
+  const [tw, th] = shape === 'tall' ? [230, 409] : [474, 267];
+  const per = shape === 'tall' ? 8 : 4;
+  for (const clip of names) {
+    const from = Date.now();
+    await run(`setClip('${clip}')`);
+    for (const t of at) cells.push(await sharp(Buffer.from(await run(`picture(${t}, true)`), 'base64')).resize(tw, th).toBuffer());
+    console.log(clip, Date.now() - from, 'ms');
+  }
+  await sharp({ create: { width: per * (tw + 6), height: Math.ceil(cells.length / per) * (th + 6), channels: 3, background: '#777' } })
+    .composite(cells.map((input, k) => ({ input, left: (k % per) * (tw + 6) + 3, top: Math.floor(k / per) * (th + 6) + 3 })))
+    .jpeg({ quality: 84 })
+    .toFile(join(work, `clips-${shape}.jpg`));
+} else if (picks) {
   const tw = shape === 'tall' ? 230 : 474;
   const th = shape === 'tall' ? 409 : 267;
   const per = shape === 'tall' ? 8 : 4;
   const cells = [];
-  for (const i of picks) cells.push(await sharp(await grab(i, true)).resize(tw, th).toBuffer());
+  for (const i of picks) {
+    const from = Date.now();
+    const png = await grab(i, true);
+    if (process.env.KEEP) writeFileSync(join(work, `${name}-${shape}-${i}.png`), png);
+    cells.push(await sharp(png).resize(tw, th).toBuffer());
+    console.log(shape, i, Date.now() - from, 'ms');
+  }
   await sharp({ create: { width: per * (tw + 6), height: Math.ceil(cells.length / per) * (th + 6), channels: 3, background: '#777' } })
     .composite(cells.map((input, k) => ({ input, left: (k % per) * (tw + 6) + 3, top: Math.floor(k / per) * (th + 6) + 3 })))
     .jpeg({ quality: 84 })
-    .toFile(join(work, `sheet-${shape}.jpg`));
+    .toFile(join(work, `sheet-${name}-${shape}.jpg`));
 } else {
   // Every 8th frame comes first in the file, then the ones in between, so the whole
   // film can be scrolled long before all of it has arrived
   const order = [];
   for (const [first, step] of [[0, 8], [4, 8], [2, 4], [1, 2]]) for (let i = first; i < FRAMES; i += step) order.push(i);
-  const heavy = shape === 'tall' ? 42000 : 62000;
+  // Where the film stands still people have time to look: the room, and the portrait
+  const encode = (png, t) => pack(sharp(png), t === STOP ? 84 : t > 0.78 && t < 0.846 ? 74 : 56);
+  // FROM=0.5 takes the frames before that moment out of the film that is there already
   const parts = [];
-  for (let i = 0; i < FRAMES; i++) {
+  if (process.env.FROM) {
+    const old = readFileSync(join(root, 'public/film', `${prefix}-${shape}.film`));
+    const start = 4 + old.readUInt32LE(0);
+    const head = JSON.parse(old.subarray(4, start));
+    if (head.width !== w || JSON.stringify(head.times) !== JSON.stringify(times)) throw new Error('The old film has other frames');
+    let at = start;
+    head.order.forEach((i, k) => {
+      if (times[i] < +process.env.FROM) parts[i] = old.subarray(at, at + head.sizes[k]);
+      at += head.sizes[k];
+    });
+  }
+  // The next frame is drawn while the one before it is packed
+  for (let i = parts.length; i < FRAMES; i++) {
     const png = await grab(i);
-    let part = await sharp(png).webp({ quality: 54, effort: 4 }).toBuffer();
-    // The loose cloud costs a lot of bytes and is only seen in motion
-    if (part.length > heavy) part = await sharp(png).webp({ quality: 34, effort: 4 }).toBuffer();
-    parts.push(part);
+    await parts[i - 1];
+    parts.push(encode(png, times[i]));
     if (i % 20 === 0) console.log(shape, i, Math.round((Date.now() - started) / 1000) + 's');
   }
+  for (let i = 0; i < FRAMES; i++) parts[i] = await parts[i];
   const moves = [];
   for (let i = 0; i < FRAMES - 1; i++) moves.push(await run(`motion(${times[i]}, ${times[i + 1]})`));
   const robot = [];
   for (const t of times) robot.push(await run(`robotAt(${t})`));
-  // The size of the head, the head as JSON, then the frames
-  const head = Buffer.from(JSON.stringify({ width: w, height: h, times, moves, robot, order, sizes: order.map((i) => parts[i].length) }));
-  const size = Buffer.alloc(4);
-  size.writeUInt32LE(head.length, 0);
-  mkdirSync(join(root, 'public/film'), { recursive: true });
-  writeFileSync(join(root, `public/film/${process.env.NAME ?? shape}.film`), Buffer.concat([size, head, ...order.map((i) => parts[i])]));
-  console.log(shape, 'MB', (parts.reduce((sum, part) => sum + part.length, 0) / 1e6).toFixed(2));
+  write(`${prefix}-${shape}.film`, { width: w, height: h, times, moves, robot, order, sizes: order.map((i) => parts[i].length) }, order.map((i) => parts[i]));
 }
 quit(`${shape} done in ${Math.round((Date.now() - started) / 1000)}s`);

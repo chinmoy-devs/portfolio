@@ -30,7 +30,7 @@ import './skills.css';
 
 type Skill = [name: string, icon: IconType | typeof Globe];
 
-const GROUPS: { title: string; skills: Skill[] }[] = [
+export const GROUPS: { title: string; skills: Skill[] }[] = [
   {
     title: 'Frontend',
     skills: [
@@ -145,7 +145,7 @@ export function Skills() {
   }, [rest]);
 
   return (
-    <section ref={section} className="skills" aria-labelledby="skills-title">
+    <section ref={section} id="skills" className="skills" aria-labelledby="skills-title">
       <div ref={stage} className="skills-stage">
         <motion.div id="skills-title" className="skills-title" style={{ x: titleX, y: titleY }}>
           <RiseText text="Tools I work with" className="display section-title" />

@@ -1,57 +1,44 @@
 'use client';
 
 import { useRef } from 'react';
-import Image from 'next/image';
-import { motion, useTransform } from 'framer-motion';
+import { useTransform } from 'framer-motion';
 import { SERVICES } from '@/data/profile';
-import { clamp } from '@/lib/motion/math';
-import { useStageProgress, useStory, vars } from '@/lib/motion/hooks';
+import { useStageProgress, useStory } from '@/lib/motion/hooks';
 import { RiseText } from '@/components/motion/RiseText';
+import { Swarm } from './Swarm';
 import './services.css';
 
-/** A block with one service on each side. It rolls forward as the page scrolls. */
+/** One swarm of particles that builds something for every service and flies apart in between. */
 export function Services() {
   const section = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const { position, active, goTo } = useStory(section, SERVICES.length);
-  const entrance = useStageProgress(section, ['start end', 'start start']);
-  const style = vars({
-    '--roll': useTransform(position, (p) => `${p * 90}deg`),
-    // The block backs off while it stands on its edge
-    '--back': useTransform(position, (p) => Math.sin(clamp(p % 1) * Math.PI)),
-    '--enter': useTransform(entrance, (p) => 1 - p),
-  });
+  const entrance = useStageProgress(section, ['start 0.75', 'start start']);
+  // Below zero the swarm is still a loose cloud
+  const shape = useTransform([position, entrance], ([p, e]: number[]) => p + e - 1);
 
   return (
-    <section ref={section} className="services" aria-labelledby="services-title">
-      <motion.div className="services-stage" style={style}>
-        <div id="services-title">
-          <RiseText text="What I do" className="display services-title" />
+    <section ref={section} id="services" className="services" aria-labelledby="services-title">
+      <div ref={stage} className="services-stage" style={{ '--tone': SERVICES[active].colour } as React.CSSProperties}>
+        <Swarm position={shape} stage={stage} />
+        <div id="services-title" className="services-title">
+          <RiseText text="What I do" className="display" />
         </div>
-        <div className="services-scene">
-          <div className="services-block">
-            {SERVICES.map((s, i) => (
-              <article
-                key={s.title}
-                className="services-face"
-                aria-hidden={i !== active}
-                style={{ '--i': i, background: s.face, color: s.ink } as React.CSSProperties}
-              >
-                <div>
-                  <h3 className="display">{s.title}</h3>
-                  <p className="services-sub">{s.subtitle}</p>
-                  <p>{s.text}</p>
-                </div>
-                <Image src={`/robots/blue-${s.robot}.webp`} alt="" width={420} height={420} className="services-robot" />
-              </article>
-            ))}
-          </div>
+        <div className="services-list">
+          {SERVICES.map((s, i) => (
+            <article key={s.title} className="services-item" data-on={i === active || undefined} aria-hidden={i !== active}>
+              <h3 className="display">{s.title}</h3>
+              <p className="services-sub">{s.subtitle}</p>
+              <p>{s.text}</p>
+            </article>
+          ))}
         </div>
         <div className="story-dots">
           {SERVICES.map((s, i) => (
             <button key={s.title} type="button" aria-label={s.title} aria-pressed={i === active} onClick={() => goTo(i)} />
           ))}
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

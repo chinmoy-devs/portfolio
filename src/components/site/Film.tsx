@@ -2,35 +2,95 @@
 
 import { useEffect, useRef } from 'react';
 import { MotionValue } from 'framer-motion';
-import { useMediaQuery, usePrefersReducedMotion } from '@/lib/motion/hooks';
-import type { FilmMessage } from './film.worker';
+import { filmView } from '@/lib/filmView';
+import { useDark, useMediaQuery, usePrefersReducedMotion } from '@/lib/motion/hooks';
+import type { FilmEvent, FilmMessage } from './film.worker';
 
-/** The scroll film. `moment` runs from 0 to 1. Browsers that cannot play it show the blue behind it. */
-export function Film({ moment }: { moment: MotionValue<number> }) {
+/** Upright screens get their own film. */
+export const TALL = '(max-aspect-ratio: 4/5)';
+
+type Props = {
+  /** Runs from 0 to 1. */
+  moment: MotionValue<number>;
+  /** The thing in the room whose clip plays on top of the film. */
+  clip: string | null;
+  /** A thing that may be clicked next: its clip is fetched ahead. */
+  warm: string | null;
+  onEvent: (event: FilmEvent) => void;
+};
+
+/** The scroll film: the room by day, or by night in the dark theme. Browsers that cannot play it show the blue behind it. */
+export function Film({ moment, clip, warm, onEvent }: Props) {
   const holder = useRef<HTMLDivElement>(null);
+  const player = useRef<{ send: (message: FilmMessage) => void; file: (thing: string) => string } | null>(null);
+  /** Removes the film that is about to be replaced. */
+  const former = useRef<(() => void) | null>(null);
+  const report = useRef(onEvent);
   const reduced = usePrefersReducedMotion();
-  const tall = useMediaQuery('(max-aspect-ratio: 4/5)');
+  const tall = useMediaQuery(TALL);
+  const dark = useDark();
+
+  useEffect(() => {
+    report.current = onEvent;
+  }, [onEvent]);
 
   useEffect(() => {
     const box = holder.current;
     if (reduced || !box || !('OffscreenCanvas' in window)) return;
-    let worker: Worker | undefined;
     let timer = 0;
-    let stop = () => {};
+    let close = () => {};
     const open = () => {
       const canvas = document.createElement('canvas');
       if (!canvas.transferControlToOffscreen) return;
       canvas.className = 'film';
-      box.replaceChildren(canvas);
-      const player = new Worker(new URL('./film.worker.ts', import.meta.url), { type: 'module' });
-      worker = player;
-      const send = (message: FilmMessage, transfer: Transferable[] = []) => player.postMessage(message, transfer);
-      player.onmessage = () => (canvas.dataset.ready = '');
+      const worker = new Worker(new URL('./film.worker.ts', import.meta.url), { type: 'module' });
+      const send = (message: FilmMessage, transfer: Transferable[] = []) => worker.postMessage(message, transfer);
+      const shape = tall ? 'tall' : 'wide';
+      const measure = () => send({ size: filmView(box.clientWidth, box.clientHeight, shape).size });
+      const resize = new ResizeObserver(measure);
+      const stop = moment.on('change', (value) => send({ moment: value }));
+      const remove = () => {
+        stop();
+        resize.disconnect();
+        const end = () => {
+          worker.terminate();
+          canvas.remove();
+        };
+        if (!canvas.isConnected) return end();
+        // The last picture fades into the one below it
+        const fade = canvas.animate({ opacity: [1, 0] }, { duration: 600, easing: 'ease-out' });
+        fade.onfinish = fade.oncancel = end;
+      };
+      worker.onmessage = ({ data }: MessageEvent<FilmEvent>) => {
+        if (data === 'ready') {
+          canvas.dataset.ready = '';
+          former.current?.();
+          former.current = null;
+        }
+        report.current(data);
+      };
+      close = () => {
+        worker.onmessage = null;
+        player.current = null;
+        // Its clip goes with it
+        report.current('closed');
+        report.current('loading');
+        // Day turns into night, or the screen was turned: this film stays until the next one shows
+        if (canvas.dataset.ready === undefined) remove();
+        else {
+          send({ freeze: true });
+          former.current = remove;
+        }
+      };
+      box.prepend(canvas);
       const offscreen = canvas.transferControlToOffscreen();
       const file = (path: string) => new URL(path, window.location.href).href;
+      const room = `/film/room${dark ? '-night' : ''}`;
+      measure();
+      resize.observe(box);
       send({ moment: moment.get() });
-      send({ canvas: offscreen, url: file(`/film/${tall ? 'tall' : 'wide'}.film`), robot: file('/robots/blue-1.webp') }, [offscreen]);
-      stop = moment.on('change', (value) => send({ moment: value }));
+      send({ canvas: offscreen, url: file(`${room}-${shape}.film`), robot: file('/robots/blue-1.webp') }, [offscreen]);
+      player.current = { send, file: (thing) => file(`${room}-${thing}-${shape}.film`) };
     };
     // After the first picture of the page, so the film never holds it up. A moment later
     // still: React mounts twice in development, and the first mount should not load anything
@@ -42,11 +102,28 @@ export function Film({ moment }: { moment: MotionValue<number> }) {
     return () => {
       window.removeEventListener('load', start);
       clearTimeout(timer);
-      stop();
-      worker?.terminate();
-      box.replaceChildren();
+      close();
     };
-  }, [reduced, tall, moment]);
+  }, [reduced, tall, dark, moment]);
+  // Runs after the clean-up above, when the page is left
+  useEffect(
+    () => () => {
+      former.current?.();
+      former.current = null;
+    },
+    [reduced]
+  );
+
+  useEffect(() => {
+    const { current } = player;
+    if (warm) current?.send({ warm: current.file(warm) });
+  }, [warm]);
+  useEffect(() => {
+    const { current } = player;
+    if (current) current.send({ clip: clip && current.file(clip) });
+    // No film here: the card does without the flight
+    else report.current(clip ? 'arrived' : 'closed');
+  }, [clip]);
 
   return <div ref={holder} className="film-box" aria-hidden="true" />;
 }

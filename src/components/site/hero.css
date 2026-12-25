@@ -2,7 +2,7 @@
    so the triangle and the cut-out line up. --w is its width, --b its gap to the bottom. */
 .hero {
   position: relative;
-  height: 760svh;
+  height: 940svh;
 }
 .hero-stage {
   --w: min(118vw, 74svh);
@@ -92,9 +92,18 @@
   stroke-width: 9;
   stroke: #fff;
 }
+/* The light around the neon in the dark. No blur filter: it would be made anew in every step of the growth */
+.hero-glow {
+  display: none;
+  stroke: var(--blue);
+  stroke-opacity: 0.16;
+}
+.dark .hero-glow {
+  display: inline;
+}
 .dark .hero-neon {
-  filter: blur(7px);
-  stroke-width: 34;
+  stroke-width: 30;
+  stroke-opacity: 0.75;
 }
 .hero-fill {
   --cy: calc(100% - var(--b) - var(--w) * 0.2318);
@@ -110,9 +119,12 @@
 }
 /* The film's vanishing point starts in the middle of the triangle and moves to the middle of the screen */
 .film-box {
+  position: relative;
   height: 100%;
 }
 .film {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -141,7 +153,8 @@
 .hero-exit::after {
   --rim: 1;
   content: "";
-  background: var(--paper);
+  /* The dark that "What I do" starts with */
+  background: var(--space);
 }
 /* Cuts the portrait off at the base line, so he sinks behind it */
 .hero-me {

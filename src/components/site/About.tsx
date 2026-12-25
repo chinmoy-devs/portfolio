@@ -6,8 +6,8 @@ import { clamp, ease, seg } from '@/lib/motion/math';
 import './about.css';
 
 /** Share of the hero's scroll in which the introduction flies past, and when the portrait stands. */
-const TALK = [0.17, 0.52] as const;
-const FACE = [0.7, 0.81] as const;
+const TALK = [0.335, 0.61] as const;
+const FACE = [0.75, 0.837] as const;
 
 function Line({ text, index, progress }: { text: string; index: number; progress: MotionValue<number> }) {
   const span = (TALK[1] - TALK[0]) / PROFILE.introLines.length;
@@ -20,7 +20,7 @@ function Line({ text, index, progress }: { text: string; index: number; progress
   const visibility = useTransform(opacity, (v) => (v > 0 ? 'visible' : 'hidden'));
   return (
     <motion.p className="about-line display" style={{ scale, opacity, x, visibility }}>
-      {text}
+      <span>{text}</span>
     </motion.p>
   );
 }

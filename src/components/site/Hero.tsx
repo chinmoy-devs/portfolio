@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import Image from 'next/image';
 import { motion, useMotionValueEvent, useSpring, useTransform } from 'framer-motion';
 import { ArrowDown, Download } from 'lucide-react';
@@ -8,10 +8,13 @@ import { FaGithub, FaLinkedin, FaWhatsapp } from 'react-icons/fa';
 import { PROFILE } from '@/data/profile';
 import { clamp, ease, lerp, seg } from '@/lib/motion/math';
 import { usePrefersReducedMotion, useStageProgress, vars } from '@/lib/motion/hooks';
+import { scrollToStage } from '@/lib/motion/smoothScroll';
 import { Magnetic } from '@/components/motion/Magnetic';
 import { About, PlainAbout } from './About';
 import { Film } from './Film';
+import { Room } from './Room';
 import { SiteLink } from './SiteLink';
+import type { FilmEvent } from './film.worker';
 import './hero.css';
 
 const NAME = [...'CHINMOY'];
@@ -26,9 +29,16 @@ const SOCIALS = [
 ] as const;
 
 /** Share of the scroll that opens the portal. The rest is the film. */
-const OPENING = 0.2;
-/** [scroll, moment of the film]. It almost stands still while the portrait is complete. */
-const CUES = [[0.02, 0], [0.5, 0.52], [0.71, 0.79], [0.81, 0.845], [0.97, 1]];
+const OPENING = 0.157;
+/** Meanwhile the film stands still and the things in the room can be clicked. */
+const ROOM = [0.17, 0.325];
+const EXIT = 0.895;
+/** [scroll, moment of the film]. It stands still for the room, and almost while the portrait is complete. */
+const CUES = [[0.015, 0], [ROOM[0], 0.15], [ROOM[1], 0.15], [0.593, 0.52], [0.758, 0.79], [0.837, 0.845], [0.975, 1]];
+const partAt = (p: number) =>
+  p < OPENING ? 'opening' : p > ROOM[0] - 0.004 && p < ROOM[1] + 0.004 ? 'room' : p < EXIT ? 'film' : 'exit';
+/** Scrolling on by this many pixels puts the thing back that is open. */
+const LEAVE = 60;
 const momentAt = (p: number) => {
   const k = Math.max(1, CUES.findIndex(([at], i) => i === CUES.length - 1 || p < at));
   const [[a, from], [b, to]] = [CUES[k - 1], CUES[k]];
@@ -45,9 +55,34 @@ export function Hero() {
   const scroll = useStageProgress(section, ['start start', 'end end'], 0);
   const progress = useTransform(scroll, (p) => clamp(p / OPENING));
   const moment = useTransform(scroll, momentAt);
+  const [thing, setThing] = useState<string | null>(null);
+  const [warm, setWarm] = useState<string | null>(null);
+  const [state, setState] = useState<'waiting' | 'flying' | 'there' | 'leaving' | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const openedAt = useRef(0);
+  const openThing = (name: string) => {
+    openedAt.current = window.scrollY;
+    setThing(name);
+    setState('waiting');
+  };
+  const closeThing = useCallback(() => setState('leaving'), []);
+  const goOn = () => {
+    closeThing();
+    scrollToStage(section.current, 0.36);
+  };
+  const onFilm = useCallback((event: FilmEvent) => {
+    if (event === 'ready' || event === 'loading') setPlaying(event === 'ready');
+    else if (event === 'closed') {
+      setThing(null);
+      setState(null);
+    } else setState((now) => (now === 'leaving' || !now ? now : event === 'started' ? 'flying' : 'there'));
+  }, []);
   // Shapes that cost a lot to paint are only there while they can be seen
-  const [part, setPart] = useState<'opening' | 'film' | 'exit'>('opening');
-  useMotionValueEvent(scroll, 'change', (p) => setPart(p < OPENING ? 'opening' : p < 0.87 ? 'film' : 'exit'));
+  const [part, setPart] = useState<ReturnType<typeof partAt>>('opening');
+  useMotionValueEvent(scroll, 'change', (p) => {
+    setPart(partAt(p));
+    if (thing && Math.abs(window.scrollY - openedAt.current) > LEAVE) closeThing();
+  });
   const mouseX = useSpring(0, FLOAT);
   const mouseY = useSpring(0, FLOAT);
 
@@ -59,7 +94,7 @@ export function Hero() {
     '--fill': useTransform(progress, (p) => seg(p, 0.03, 0.2)),
     '--grow': useTransform(progress, (p) => 1 + 9 * seg(p, 0.3, 0.92, ease.in3)),
     '--still': useTransform(progress, (p) => 1 - seg(p, 0.3, 0.8)),
-    '--exit': useTransform(scroll, (p) => seg(p, 0.87, 1, ease.in3)),
+    '--exit': useTransform(scroll, (p) => seg(p, EXIT, 1, ease.in3)),
     '--mx': mouseX,
     '--my': mouseY,
   });
@@ -85,10 +120,13 @@ export function Hero() {
         </h1>
 
         <div className="hero-fill">
-          <Film moment={moment} />
+          <Film moment={moment} clip={state === 'leaving' ? null : thing} warm={warm} onEvent={onFilm} />
         </div>
         <div className="hero-frame">
           <svg viewBox="0 0 1536 1024" fill="none" aria-hidden="true" className="hero-triangle">
+            {[56, 48, 41].map((wide) => (
+              <path key={wide} d={TRIANGLE} pathLength="1" className="hero-glow" strokeWidth={wide} />
+            ))}
             <path d={TRIANGLE} pathLength="1" className="hero-neon" />
             <path d={TRIANGLE} pathLength="1" className="hero-core" />
           </svg>
@@ -142,6 +180,7 @@ export function Hero() {
 
         <About progress={scroll} />
         <div className="hero-exit" aria-hidden="true" />
+        <Room active={playing && part === 'room'} open={thing} state={state} onOpen={openThing} onWarm={setWarm} onClose={closeThing} onTour={goOn} />
       </motion.div>
       <PlainAbout />
     </section>

@@ -30,6 +30,18 @@ export function useMediaQuery(query: string) {
 /** False on the server and during hydration, so the markup always matches. */
 export const usePrefersReducedMotion = () => useMediaQuery('(prefers-reduced-motion: reduce)');
 
+/** Whether the page is in its dark theme, which is a class on <html>. */
+export const useDark = () =>
+  useSyncExternalStore(
+    (notify) => {
+      const watch = new MutationObserver(notify);
+      watch.observe(document.documentElement, { attributeFilter: ['class'] });
+      return () => watch.disconnect();
+    },
+    () => document.documentElement.classList.contains('dark'),
+    () => true
+  );
+
 /** CSS variables for `style`, plain or animated. */
 export const vars = (values: Record<`--${string}`, string | number | MotionValue<number> | MotionValue<string>>) =>
   values as MotionStyle;
