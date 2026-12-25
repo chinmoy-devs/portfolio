@@ -718,8 +718,10 @@ async function* pour(url: string, name: string) {
       if (downloads.signal.aborted) throw new Error('Not needed any more');
       const from = got;
       const began = performance.now();
+      // What a click waits for comes in one go
+      const urgent = name === first && url.endsWith('-small.film');
       const response = await fetch(url, {
-        headers: { range: `bytes=${from}-${from + portion - 1}` },
+        headers: { range: `bytes=${from}-${urgent ? '' : from + portion - 1}` },
         signal,
         priority: name === first ? 'high' : 'auto',
       });
@@ -739,12 +741,13 @@ async function* pour(url: string, name: string) {
         if (piece.length) yield piece;
       }
       if (!part) return;
-      if (got - from >= portion) portion = Math.round(Math.min(1 << 22, Math.max(1 << 17, ((got - from) / (performance.now() - began)) * 600)));
+      if (!urgent && got - from >= portion) portion = Math.round(Math.min(1 << 22, Math.max(1 << 17, ((got - from) / (performance.now() - began)) * 600)));
     } catch (error) {
       if (!signal.aborted || downloads.signal.aborted) throw error;
     } finally {
       running = null;
-      serve();
+      // Its own next portion stands in line before the choice is made
+      queueMicrotask(serve);
     }
   }
 }
