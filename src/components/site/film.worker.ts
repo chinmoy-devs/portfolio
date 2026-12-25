@@ -558,7 +558,7 @@ function tickClip(now: Clip) {
     clip = null;
     sweep(pictures, () => false);
     sweep(lightPictures, () => false);
-    hurry(null);
+    first = null;
     if (head) at = Math.round(position());
     endLoop();
     if (shown) shown = ' ';
@@ -608,8 +608,9 @@ function tickClip(now: Clip) {
 
 function setClip(url: string | null) {
   if (url) {
+    first = url;
+    rush();
     clip = fetchClip(url);
-    hurry(url);
     place = left = 0;
     rest = -1;
     closing = arrived = false;
@@ -680,49 +681,53 @@ const lightOf = (url: string) => url.replace('.film', '-small.film');
 
 /** The clip that was asked for. It is fetched before everything else. */
 let first: string | null = null;
-function hurry(url: string | null) {
-  first = url;
-  if (url && running && running.name !== url) running.stop.abort();
-  serve();
-}
 
 /**
- * One download at a time, in portions of well under a second: what a server has sent cannot be called back, and on a slow line
- * a click would wait for all of it. The clip that was asked for goes first, then the light copies, then the large frames.
+ * One download at a time, in portions of well under a second, so that the line is soon free for a click. The clip that was asked
+ * for goes first, then the light copies, then the large frames. A portion is never broken off: with that, the next download
+ * was measured to stand still for up to 17 seconds.
  */
 let portion = 1 << 19;
-let running: { name: string; stop: AbortController } | null = null;
-const line: { url: string; name: string; go: () => void }[] = [];
+let busy = false;
+/** Downloads that a click waits for, on their way beside the line. */
+let rushing = 0;
+const line: { url: string; name: string; go: (inLine: boolean) => void }[] = [];
 const rank = ({ url, name }: { url: string; name: string }) => (name === first ? 0 : url.endsWith('-small.film') ? 1 : 2);
 function serve() {
-  if (running || !line.length) return;
+  if (busy || rushing || !line.length) return;
   const one = line.reduce((best, other) => (rank(other) < rank(best) ? other : best));
   line.splice(line.indexOf(one), 1);
-  running = { name: one.name, stop: new AbortController() };
-  one.go();
+  busy = true;
+  one.go(true);
 }
+/** False: it need not wait, a click asks for it. */
 const turn = (url: string, name: string) =>
-  new Promise<void>((go) => {
+  new Promise<boolean>((go) => {
     line.push({ url, name, go });
-    serve();
+    if (urgent(url, name)) rush();
+    else serve();
   });
+/** What a click waits for comes in one go, and does not stand in line. */
+const urgent = (url: string, name: string) => name === first && url.endsWith('-small.film');
+function rush() {
+  const at = line.findIndex(({ url, name }) => urgent(url, name));
+  if (at < 0) return;
+  rushing++;
+  line.splice(at, 1)[0].go(false);
+}
 
-/** The bytes of a file, piece by piece. A portion that was broken off goes on where it stopped. */
+/** The bytes of a file, piece by piece. */
 async function* pour(url: string, name: string) {
   let got = 0;
   let whole = Infinity;
   while (got < whole) {
-    await turn(url, name);
-    const { signal } = running!.stop;
+    const inLine = await turn(url, name);
     try {
-      if (downloads.signal.aborted) throw new Error('Not needed any more');
       const from = got;
       const began = performance.now();
-      // What a click waits for comes in one go
-      const urgent = name === first && url.endsWith('-small.film');
       const response = await fetch(url, {
-        headers: { range: `bytes=${from}-${urgent ? '' : from + portion - 1}` },
-        signal,
+        headers: { range: `bytes=${from}-${inLine ? from + portion - 1 : ''}` },
+        signal: downloads.signal,
         priority: name === first ? 'high' : 'auto',
       });
       if (from && response.status === 416) return;
@@ -741,11 +746,10 @@ async function* pour(url: string, name: string) {
         if (piece.length) yield piece;
       }
       if (!part) return;
-      if (!urgent && got - from >= portion) portion = Math.round(Math.min(1 << 22, Math.max(1 << 17, ((got - from) / (performance.now() - began)) * 600)));
-    } catch (error) {
-      if (!signal.aborted || downloads.signal.aborted) throw error;
+      if (inLine && got - from >= portion) portion = Math.round(Math.min(1 << 21, Math.max(1 << 17, ((got - from) / (performance.now() - began)) * 600)));
     } finally {
-      running = null;
+      if (inLine) busy = false;
+      else rushing--;
       // Its own next portion stands in line before the choice is made
       queueMicrotask(serve);
     }
@@ -850,10 +854,8 @@ addEventListener('message', ({ data }: MessageEvent<FilmMessage>) => {
     if (shown) shown = ' ';
     stale = true;
     wake();
-  } else if ('freeze' in data) {
-    downloads.abort();
-    running?.stop.abort();
-  } else if ('warm' in data) fetchClip(data.warm);
+  } else if ('freeze' in data) downloads.abort();
+  else if ('warm' in data) fetchClip(data.warm);
   else if ('clip' in data) setClip(data.clip);
   else {
     context = data.canvas.getContext('2d', { alpha: false });
