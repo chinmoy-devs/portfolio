@@ -433,18 +433,21 @@ function fetchClip(url: string) {
   if (made.large) return made;
   made.large = true;
   let order: number[] | undefined;
-  read<ClipHead>(
-    url,
-    (value) => {
-      made.head = value;
-      order = value.order;
-    },
-    (i, blob) => (made.frames[order?.[i] ?? i] = blob),
-    url
-  ).catch(() => {
-    made.large = false;
-    made.failed = !made.light.length;
-  });
+  // The light copy is enough to begin with, so it comes first
+  whenSet(made, () =>
+    read<ClipHead>(
+      url,
+      (value) => {
+        made.head = value;
+        order = value.order;
+      },
+      (i, blob) => (made.frames[order?.[i] ?? i] = blob),
+      url
+    ).catch(() => {
+      made.large = false;
+      made.failed = !made.light.length;
+    })
+  );
   return made;
 }
 
@@ -675,12 +678,50 @@ function wake() {
 const downloads = new AbortController();
 const lightOf = (url: string) => url.replace('.film', '-small.film');
 
-/** The clip that was asked for. Until it is there, all other downloads stand still. */
+/** The clip that was asked for. Until it is there, all other downloads are broken off, and go on from there afterwards. */
 let first: string | null = null;
 const held: (() => void)[] = [];
+const running = new Set<{ name: string; stop: AbortController }>();
 function hurry(url: string | null) {
   first = url;
+  if (url) for (const one of running) if (one.name !== url) one.stop.abort();
   for (const go of held.splice(0)) go();
+}
+
+/** The bytes of a file, piece by piece. A download that was broken off goes on where it stopped. */
+async function* pour(url: string, name: string) {
+  let got = 0;
+  for (;;) {
+    while (first && first !== name) await new Promise<void>((go) => held.push(go));
+    if (downloads.signal.aborted) throw new Error('Not needed any more');
+    const one = { name, stop: new AbortController() };
+    running.add(one);
+    try {
+      const response = await fetch(url, {
+        headers: got ? { range: `bytes=${got}-` } : undefined,
+        signal: one.stop.signal,
+        priority: first === name ? 'high' : 'auto',
+      });
+      // It was broken off when the last byte had just come
+      if (got && response.status === 416) return;
+      const reader = response.body?.getReader();
+      if (!response.ok || !reader) throw new Error(`No film at ${url}`);
+      // A server that does not know ranges starts again: what is known already is left out
+      let skip = response.status === 206 ? 0 : got;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) return;
+        const piece = value.subarray(Math.min(skip, value.length));
+        skip -= value.length - piece.length;
+        got += piece.length;
+        if (piece.length) yield piece;
+      }
+    } catch (error) {
+      if (!one.stop.signal.aborted || downloads.signal.aborted) throw error;
+    } finally {
+      running.delete(one);
+    }
+  }
 }
 
 /** The large frame the film rests on, when it has not come yet: fetched alone, out of its turn. */
@@ -701,18 +742,12 @@ function fetchFrame(i: number) {
 }
 
 async function read<T extends { sizes: number[] }>(url: string, onHead: (head: T) => void, onFrame: (i: number, frame: Blob) => void, name = url) {
-  const response = await fetch(url, { signal: downloads.signal });
-  const reader = response.body?.getReader();
-  if (!response.ok || !reader) throw new Error(`No film at ${url}`);
   let data = new Uint8Array(1 << 20);
   let filled = 0;
   let start = 0;
   let done = 0;
   let info: T | null = null;
-  for (;;) {
-    while (first && first !== name) await new Promise<void>((go) => held.push(go));
-    const { done: ended, value } = await reader.read();
-    if (ended) break;
+  for await (const value of pour(url, name)) {
     if (filled + value.length > data.length) {
       const larger = new Uint8Array(Math.max(filled + value.length, data.length * 2));
       larger.set(data.subarray(0, filled));
@@ -769,9 +804,10 @@ async function load(url: string, loop: string, ahead: string[]) {
         if (i + 1 === idle!.sizes.length) wake();
       }
     ).catch(() => (idle = null));
-  // With data saving on, a large frame is only fetched where the film rests
+  // The light copies of the clips come before the large frames: a click must not wait. The frame the film rests on is fetched alone.
+  // With data saving on, that is the only large one
+  if (!saving && head) for (const one of ahead) await new Promise<void>((done) => whenSet(lightClip(one), done));
   if (!saving || !head) read<Head>(url, ...put(frames)).catch(() => {});
-  if (!saving) for (const one of ahead) await new Promise<void>((done) => whenSet(lightClip(one), done));
 }
 const whenSet = (one: Clip, done: () => void) => (one.set ? done() : setTimeout(whenSet, 60, one, done));
 
@@ -786,8 +822,10 @@ addEventListener('message', ({ data }: MessageEvent<FilmMessage>) => {
     if (shown) shown = ' ';
     stale = true;
     wake();
-  } else if ('freeze' in data) downloads.abort();
-  else if ('warm' in data) fetchClip(data.warm);
+  } else if ('freeze' in data) {
+    downloads.abort();
+    for (const one of running) one.stop.abort();
+  } else if ('warm' in data) fetchClip(data.warm);
   else if ('clip' in data) setClip(data.clip);
   else {
     context = data.canvas.getContext('2d', { alpha: false });
