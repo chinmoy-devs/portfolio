@@ -19,10 +19,7 @@ function Details({ project, index, open, position }: { project: Project; index: 
   const y = useTransform(d, (v) => v * -90);
   return (
     <motion.article className="projects-details" style={{ opacity, y }} inert={!open}>
-      <p className="projects-type">
-        {project.type}
-        {project.demo && <span className="demo-mark">Demo</span>}
-      </p>
+      <p className="projects-type">{project.type}</p>
       <h3 className="display">{project.name}</h3>
       <p className="projects-tagline">{project.tagline}</p>
       <p className="projects-text">{project.description}</p>
@@ -85,7 +82,8 @@ export function Projects() {
           <motion.div className="laptop" style={laptop}>
             <div className="laptop-lid">
               <div className="laptop-screen">
-                <Screen project={PROJECTS[active]} />
+                {/* The neighbours are there already, so that nothing has to load when the lid opens */}
+                {PROJECTS.map((project, i) => Math.abs(i - active) < 2 && <Screen key={project.id} project={project} open={i === active} />)}
               </div>
               <div className="laptop-back">
                 <svg viewBox="0 0 24 21" fill="none">

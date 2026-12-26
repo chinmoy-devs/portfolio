@@ -1,101 +1,163 @@
 import type { Palette } from '@/components/site/palette';
 
-export type ScreenKind = 'shop' | 'board' | 'image' | 'scan' | 'mesh' | 'charts';
-
 export interface Project extends Palette {
+  /** Also the name of its pictures: /public/projects/<id>-1.webp, -2 and -3, made by tools/projects. */
   id: string;
   name: string;
   tagline: string;
   description: string;
   tags: string[];
   type: string;
-  screen: ScreenKind;
-  /** Real projects: a picture in /public, and the links. */
-  image?: string;
   demoUrl?: string;
   githubUrl?: string;
-  /** Sample entry that a real project still has to replace. Shows a "Demo" mark. */
-  demo?: boolean;
 }
+
+const STORY = ['Next.js 16', 'React 19', 'TypeScript', 'three.js', 'Lenis'];
 
 /** Palettes are [background, text, accent]. Only here, in Services, Writing and Contact does the site leave blue, black and white. */
 export const PROJECTS: Project[] = [
   {
-    id: 'novastore',
-    name: 'NovaStore',
-    tagline: 'High-Scale Headless Commerce',
+    id: 'suto',
+    name: 'Suto',
+    tagline: 'From one thread to a jamdani',
     description:
-      'An ultra-fast headless e-commerce ecosystem built with Next.js 16, Stripe checkout integration, real-time stock webhooks, and an administrative sales analytics dashboard.',
-    tags: ['Next.js 16', 'TypeScript', 'Stripe API', 'Tailwind CSS', 'MongoDB'],
-    type: 'Full Stack Platform',
-    screen: 'shop',
-    demo: true,
-    light: ['#ffd9c7', '#38130a', '#e8481c'],
-    dark: ['#2b0f08', '#ffe5da', '#ff7347'],
+      'Suto is Bengali for thread. Pull it, and it takes you through Bangladesh: the river, the cotton, the colour, the loom and the patterns of the jamdani.',
+    tags: [...STORY, 'GLSL'],
+    type: '3D scroll story',
+    demoUrl: 'https://suto-gules.vercel.app/',
+    light: ['#ffd3cf', '#3d0308', '#b30f22'],
+    dark: ['#33040a', '#ffe2df', '#ff6b6f'],
   },
   {
-    id: 'syncpulse',
-    name: 'SyncPulse',
-    tagline: 'Collaborative Agile Workspace',
+    id: 'hirok',
+    name: 'Hirok',
+    tagline: 'The life of a diamond',
     description:
-      'A collaborative Kanban workspace with real-time bidirectional updates via WebSockets, multi-member sprint workflows, drag-and-drop mechanics, and activity logs.',
-    tags: ['React 19', 'Node.js', 'Socket.io', 'Express', 'Mongoose'],
-    type: 'Real-time SaaS',
-    screen: 'board',
-    demo: true,
-    light: ['#cde8fd', '#04253f', '#028bef'],
+      'A concept for a diamond shop. Go down into a cave, break the wall, cut the stone and carry it back into the light. No video and no downloaded 3D models.',
+    tags: [...STORY, 'GLSL', 'Web Audio'],
+    type: '3D landing page',
+    demoUrl: 'https://hirok-lilac.vercel.app/',
+    light: ['#cde8fd', '#04253f', '#0271c4'],
     dark: ['#032440', '#dff1ff', '#3aa9fb'],
   },
   {
-    id: 'synthia',
-    name: 'Synthia',
-    tagline: 'Creative Neural Interface',
+    id: 'spark',
+    name: 'Spark',
+    tagline: 'The evolution of cars, from inside the engine',
     description:
-      'An AI-powered digital studio generating high-fidelity creative visual assets from natural language prompts, featuring image editing, preset filters, and cloud storage.',
-    tags: ['Next.js', 'OpenAI API', 'Tailwind', 'PyTorch', 'Prisma'],
-    type: 'AI SaaS & Research',
-    screen: 'image',
-    demo: true,
-    light: ['#ffd0f6', '#3a0637', '#c013b4'],
-    dark: ['#33082f', '#ffe1fa', '#ff6cf0'],
+      'From a steam wagon at walking speed to 407 km/h and on to silence: nine cars and nine engines, taken apart while they run. Even the engine sound is made in code.',
+    tags: [...STORY, 'Web Audio'],
+    type: '3D scroll story',
+    demoUrl: 'https://spark-beige-omega.vercel.app/',
+    light: ['#ffd9c7', '#38130a', '#d93f12'],
+    dark: ['#2b0f08', '#ffe5da', '#ff7347'],
   },
   {
-    id: 'neurovision',
-    name: 'NeuroVision',
-    tagline: 'Computer Vision & Clinical Model',
+    id: 'beyond-the-sky',
+    name: 'Beyond the Sky',
+    tagline: 'A boy, his father and the Moon',
     description:
-      'A medical imaging research tool utilizing deep convolutional networks to detect anomalies in real-time scans.',
-    tags: ['Python', 'TensorFlow', 'Next.js', 'FastAPI', 'OpenCV'],
-    type: 'AI & Computer Vision',
-    screen: 'scan',
-    demo: true,
-    light: ['#c4f1e4', '#04291f', '#057a5b'],
-    dark: ['#04251d', '#d5fbef', '#3fe0b0'],
+      'A short film in eight chapters. A boy on a rooftop in Bangladesh asks his father whether he will see their roof from the Moon. Twenty-eight years later he turns around.',
+    tags: ['React 19', 'TypeScript', 'Vite', 'three.js', 'GSAP', 'Web Audio'],
+    type: 'Scroll-driven short film',
+    demoUrl: 'https://beyond-the-sky-theta.vercel.app/',
+    light: ['#dcd9ff', '#15104a', '#4a3bd6'],
+    dark: ['#120e3a', '#e8e5ff', '#a196ff'],
   },
   {
-    id: 'chainmesh',
-    name: 'ChainMesh',
-    tagline: 'Byzantine Fault Tolerant Mesh',
+    id: 'blink',
+    name: 'Blink',
+    tagline: 'How a website is made',
     description:
-      'A high-throughput distributed consensus engine supporting leaderless peer-to-peer validation under packet-loss networks.',
-    tags: ['Go', 'WebSockets', 'Distributed Systems', 'Docker', 'Rust'],
-    type: 'Systems & Network',
-    screen: 'mesh',
-    demo: true,
+      'From the first blinking line to the first sale: plan, design, colour, code, payment, test and launch. The hero is the text cursor, and it builds a shop for a tea seller in Sreemangal.',
+    tags: [...STORY, 'Web Audio'],
+    type: '3D scroll story',
+    demoUrl: 'https://blink-xi-five.vercel.app/',
     light: ['#ffe9a3', '#2c2100', '#8a6500'],
     dark: ['#261d02', '#fff1c4', '#ffc933'],
   },
   {
-    id: 'devpulse',
-    name: 'DevPulse',
-    tagline: 'Developer Analytics & Insights',
+    id: 'rickshaw',
+    name: 'Rickshaw',
+    tagline: 'One wheel through Dhaka',
     description:
-      'A high-performance developer insights platform combining Core Web Vitals telemetry, AST code bundle analysis, and an integrated Markdown tech publishing engine.',
-    tags: ['Next.js 16', 'TypeScript', 'Tailwind', 'PostgreSQL', 'Prisma'],
-    type: 'DevTool & Blog Engine',
-    screen: 'charts',
-    demo: true,
-    light: ['#dcd4ff', '#1c0f4a', '#5a2ee0'],
-    dark: ['#180d3d', '#e9e3ff', '#a78bff'],
+      'One turning wheel carries you through old Dhaka and the painted world of its rickshaws, in eleven chapters. Every painting is drawn by code, none was photographed.',
+    tags: [...STORY, 'GLSL'],
+    type: '3D scroll story',
+    demoUrl: 'https://rickshaw-eight.vercel.app/',
+    light: ['#ffd0ea', '#3a0424', '#c2107a'],
+    dark: ['#330520', '#ffe0f1', '#ff6fbd'],
+  },
+  {
+    id: 'fota',
+    name: 'Fota',
+    tagline: 'The journey of one drop of water',
+    description:
+      'One drop of water, from the ice of the Himalaya through Bangladesh to the sea, and back: the Padma, the ilish, the rain, the dew and the Sundarban on its way.',
+    tags: [...STORY, 'GLSL'],
+    type: '3D scroll story',
+    demoUrl: 'https://fota-rho.vercel.app/',
+    light: ['#c2eef2', '#042a30', '#04757f'],
+    dark: ['#03262b', '#d5f8fb', '#3bd0dc'],
+  },
+  {
+    id: 'prohor',
+    name: 'Prohor',
+    tagline: 'A watch, told from the inside',
+    description:
+      'Eight prohor of a day inside one mechanical watch: the spring, the wheels, the ruby, the tick, the heart, the tourbillon and the moon.',
+    tags: [...STORY, 'Web Audio'],
+    type: '3D scroll story',
+    demoUrl: 'https://prohor-psi.vercel.app/',
+    light: ['#eedcc4', '#2e1c08', '#8f5312'],
+    dark: ['#241708', '#f9ead6', '#e8a65a'],
+  },
+  {
+    id: 'last-tree',
+    name: 'The Last Tree',
+    tagline: 'I stood still. The world moved around me.',
+    description:
+      'One century beside a river in Bengal, 1926 to 2026, told by a tree. All artwork is drawn by the code, and all sound is made in the browser.',
+    tags: [...STORY, 'Web Audio'],
+    type: '3D scroll story',
+    demoUrl: 'https://the-last-tree-umber.vercel.app/',
+    light: ['#cdeec0', '#0f2a08', '#3a7a1c'],
+    dark: ['#0f2409', '#e0f7d6', '#85d65f'],
+  },
+  {
+    id: 'burger',
+    name: 'Burger',
+    tagline: 'A universe you can hold in two hands',
+    description:
+      'One long flight through a burger. The bun is a golden planet, the patty a star, the cheese a square moon. They line up, meet with a bang, and are gone in five bites.',
+    tags: [...STORY, 'Web Audio'],
+    type: '3D scroll story',
+    demoUrl: 'https://burger-lemon-eight.vercel.app/',
+    light: ['#f3d3ff', '#2b0540', '#8d1fc4'],
+    dark: ['#250638', '#f6e2ff', '#d27bff'],
+  },
+  {
+    id: 'pizza',
+    name: 'Pizza',
+    tagline: 'Two thousand years in eight slices',
+    description:
+      'From the ash of Vesuvius to an oven in Naples: the history of pizza in ten chapters, cut into eight slices.',
+    tags: [...STORY, 'GLSL'],
+    type: '3D scroll story',
+    demoUrl: 'https://pizza-two-ruddy.vercel.app/',
+    light: ['#ffdcae', '#371b02', '#a85000'],
+    dark: ['#2c1603', '#ffecd2', '#ff9f3d'],
+  },
+  {
+    id: 'heft',
+    name: 'Heft',
+    tagline: 'A gym you can walk through',
+    description:
+      'Walk through the gym from the first plate to the last machine. Then build your own week and book a free first session.',
+    tags: STORY,
+    type: '3D website for a gym',
+    demoUrl: 'https://heft-gym.vercel.app/',
+    light: ['#dfe6d0', '#1b2208', '#566b12'],
+    dark: ['#181d0a', '#eef4df', '#c3e04c'],
   },
 ];

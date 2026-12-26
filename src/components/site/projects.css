@@ -1,5 +1,6 @@
 .projects {
-  height: 640svh;
+  /* A little less than a screen for every project */
+  height: 1100svh;
 }
 .projects-stage {
   position: sticky;
@@ -106,22 +107,37 @@
   border-radius: 6px;
   background: #a8a8a8;
 }
-.screen-drawing {
-  width: 100%;
-  height: 100%;
+.screen-shots {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
 }
-.screen-drawing text {
-  font-size: 34px;
-  font-weight: 800;
-  fill: var(--ink);
+.screen-shots[data-open] {
+  visibility: visible;
 }
-.fill-accent { fill: var(--accent); }
-.fill-ink { fill: var(--ink); }
-.fill-bg { fill: var(--bg); }
-.fill-paper { fill: color-mix(in srgb, var(--accent) 6%, var(--bg)); }
-.fill-tint { fill: color-mix(in srgb, var(--accent) 24%, var(--bg)); }
-.line-accent { fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round; }
-.line-ink { fill: none; stroke: var(--ink); stroke-width: 4; opacity: 0.6; }
+.screen-shots img {
+  object-fit: cover;
+}
+/* The first picture stays. The other two fade in over it, one after the other */
+.screen-shots img + img {
+  opacity: 0;
+}
+.screen-shots[data-open] img + img {
+  animation: screen-second 13.5s linear infinite;
+}
+.screen-shots[data-open] img + img + img {
+  animation-name: screen-third;
+}
+@keyframes screen-second {
+  0%, 28% { opacity: 0; }
+  33%, 66% { opacity: 1; }
+  67%, 100% { opacity: 0; }
+}
+@keyframes screen-third {
+  0%, 61% { opacity: 0; }
+  66%, 95% { opacity: 1; }
+  100% { opacity: 0; }
+}
 
 .projects-copy {
   display: grid;
@@ -178,15 +194,20 @@
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
   gap: 6px;
+  /* The chat button stands in the corner */
+  padding-right: 62px;
 }
 .projects-nav button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   min-height: 44px;
   cursor: pointer;
   text-align: left;
 }
 .projects-nav button::before {
   content: "";
-  display: block;
+  flex: none;
   height: 4px;
   border-radius: 9px;
   background: currentColor;
@@ -210,6 +231,9 @@
   }
   .projects-tags {
     display: none;
+  }
+  .projects-details h3 {
+    font-size: min(40px, 9.6vw);
   }
 }
 @media (min-width: 900px) {
@@ -235,13 +259,18 @@
   }
   .projects-nav {
     gap: 14px;
+    padding-right: max(0px, 100px - clamp(24px, 4.5vw, 80px));
+  }
+  .projects-nav button {
+    justify-content: start;
   }
   .projects-nav span {
     position: static;
     clip-path: none;
     display: block;
     padding-top: 10px;
-    font-size: 17px;
+    font-size: clamp(13px, 0.95vw, 17px);
+    line-height: 1.2;
     font-weight: 650;
   }
 }
@@ -249,5 +278,8 @@
   .projects {
     height: 100svh;
     min-height: 640px;
+  }
+  .screen-shots[data-open] img + img {
+    animation: none;
   }
 }

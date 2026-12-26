@@ -97,18 +97,17 @@ export const THINGS: Record<string, Thing> = {
     Body: () => (
       <>
         <ul className="room-list">
-          {PROJECTS.map(({ id, name, tagline, demo, light }) => (
+          {PROJECTS.slice(0, 6).map(({ id, name, tagline, light }) => (
             <li key={id}>
               <Rise className="room-row">
                 <i style={{ background: light[2] }} />
                 <b>{name}</b>
                 <span>{tagline}</span>
-                {demo && <Demo />}
               </Rise>
             </li>
           ))}
         </ul>
-        <Go href="/#projects">See all projects</Go>
+        <Go href="/#projects">See all {PROJECTS.length} projects</Go>
       </>
     ),
   },
