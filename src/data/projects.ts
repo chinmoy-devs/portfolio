@@ -102,6 +102,19 @@ export const PROJECTS: Project[] = [
     dark: ['#2c1603', '#ffecd2', '#ff9f3d'],
   },
   {
+    id: 'chumuk',
+    name: 'Chumuk',
+    category: 'Food',
+    tagline: 'One sip, and you fall in',
+    description:
+      'A restaurant inside a cup of coffee. Fall through Italy, India, Bangladesh, Thailand, China and Japan to one round table, read the menu there and fill an order slip for the waiter. No photos, every dish is made in code.',
+    tags: [...STORY, 'GLSL'],
+    type: '3D website for a restaurant',
+    demoUrl: 'https://chumuk-six.vercel.app/',
+    light: ['#bfeeda', '#04291d', '#08704c'],
+    dark: ['#05291e', '#d9f8ea', '#3fd39b'],
+  },
+  {
     id: 'blink',
     name: 'Blink',
     category: 'Food',
