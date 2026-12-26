@@ -1,14 +1,18 @@
 export const PROFILE = {
   name: 'Chinmoy Datta',
-  role: 'Full Stack Developer & Researcher',
-  headline: 'Building intelligent, modern & scalable web experiences',
+  role: 'Full Stack & 3D Web Developer',
+  /** The hero ends this sentence with one field after the other. */
+  headline: 'I build 3D websites for',
+  fields: ['fashion', 'food', 'gyms', 'cars'],
+  promise: 'Design, code, payment and launch, all from one developer.',
+  stack: 'Next.js, React, three.js and TypeScript',
   /** One sentence or two, cut where the film may pause. */
   introLines: [
     "Hi, I'm Chinmoy Datta.",
-    'I engineer high-performance web systems,',
-    'distributed architectures,',
-    'and modern generative AI experiences',
-    'using Next.js, TypeScript, and modern cloud stacks.',
+    'I build websites in 3D',
+    'that move as you scroll,',
+    'from a single thread to the Moon,',
+    'and everything that runs behind them.',
   ],
   email: 'chinmoydattapriom@gmail.com',
   whatsapp: '8801758506585',

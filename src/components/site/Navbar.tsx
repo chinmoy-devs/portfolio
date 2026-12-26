@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { motion } from 'framer-motion';
 import { Moon, Sun } from 'lucide-react';
 import { holdScroll } from '@/lib/motion/smoothScroll';
 import { toggleTheme } from '@/lib/motion/theme';
@@ -8,15 +10,40 @@ import { Logo } from './Logo';
 import { SiteLink } from './SiteLink';
 import './navbar.css';
 
+/** What the link says, where it leads, and the id of the part of the home page from which on it is the active one. */
 const LINKS = [
-  ['About', '/#about'],
-  ['Projects', '/#projects'],
-  ['Journey', '/#experience'],
-  ['Blog', '/blog'],
-  ['Contact', '/#contact'],
+  ['About', '/#about', 'about'],
+  ['Process', '/#process', 'process'],
+  ['Projects', '/#projects', 'projects'],
+  ['Journey', '/#experience', 'experience'],
+  ['Blog', '/blog', 'research'],
+  ['Contact', '/#contact', 'contact'],
 ];
 
+/** The link of the part that is in the middle of the screen. None at the top of the home page. */
+function useActiveLink() {
+  const pathname = usePathname();
+  const [active, setActive] = useState<string>();
+  useEffect(() => {
+    if (pathname !== '/') return;
+    const find = () => {
+      const middle = window.innerHeight * 0.5;
+      const passed = LINKS.filter(([, , id]) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= middle);
+      setActive(passed.at(-1)?.[1]);
+    };
+    find();
+    window.addEventListener('scroll', find, { passive: true });
+    window.addEventListener('resize', find);
+    return () => {
+      window.removeEventListener('scroll', find);
+      window.removeEventListener('resize', find);
+    };
+  }, [pathname]);
+  return pathname === '/' ? active : LINKS.find(([, href]) => pathname.startsWith(href))?.[1];
+}
+
 export function Navbar() {
+  const active = useActiveLink();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -51,7 +78,7 @@ export function Navbar() {
   }, [open]);
 
   return (
-    <header className="nav" data-scrolled={scrolled} data-open={open}>
+    <motion.header layoutRoot className="nav" data-scrolled={scrolled} data-open={open}>
       <div className="nav-bar">
         <SiteLink href="/" className="nav-name" onClick={() => setOpen(false)}>
           <Logo />
@@ -59,8 +86,11 @@ export function Navbar() {
         </SiteLink>
         <nav aria-label="Main" className="nav-links">
           {LINKS.map(([label, href]) => (
-            <SiteLink key={href} href={href}>
-              {label}
+            <SiteLink key={href} href={href} aria-current={href === active || undefined}>
+              {href === active && (
+                <motion.span layoutId="nav-active" className="nav-active" transition={{ type: 'spring', stiffness: 380, damping: 34 }} />
+              )}
+              <span>{label}</span>
             </SiteLink>
           ))}
         </nav>
@@ -93,6 +123,7 @@ export function Navbar() {
             key={href}
             href={href}
             className="display"
+            aria-current={href === active || undefined}
             style={{ transitionDelay: open ? `${0.08 + i * 0.05}s` : '0s' }}
             onClick={() => {
               setOpen(false);
@@ -103,6 +134,6 @@ export function Navbar() {
           </SiteLink>
         ))}
       </nav>
-    </header>
+    </motion.header>
   );
 }

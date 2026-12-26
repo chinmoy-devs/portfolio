@@ -13,6 +13,7 @@ import './footer.css';
 const NAME = [...'CHINMOY'];
 const PAGES = [
   ['About', '/#about'],
+  ['Process', '/#process'],
   ['Projects', '/#projects'],
   ['Journey', '/#experience'],
   ['Research & Blog', '/blog'],

@@ -254,7 +254,9 @@ export const THINGS: Record<string, Thing> = {
           <p className="room-lead">{PROFILE.role}</p>
         </Rise>
         <Rise>
-          <p>{PROFILE.headline}.</p>
+          <p>
+            {PROFILE.headline} {PROFILE.fields.slice(0, -1).join(', ')} and {PROFILE.fields.at(-1)}. {PROFILE.promise}
+          </p>
         </Rise>
         <Rise className="room-buttons">
           <Out href={PROFILE.linkedin} icon={FaLinkedin}>

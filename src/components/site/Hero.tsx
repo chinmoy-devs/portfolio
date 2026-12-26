@@ -6,6 +6,7 @@ import { motion, useMotionValueEvent, useSpring, useTransform } from 'framer-mot
 import { ArrowDown, Download } from 'lucide-react';
 import { FaGithub, FaLinkedin, FaWhatsapp } from 'react-icons/fa';
 import { PROFILE } from '@/data/profile';
+import { PROJECTS } from '@/data/projects';
 import { clamp, ease, lerp, seg } from '@/lib/motion/math';
 import { usePrefersReducedMotion, useStageProgress, vars } from '@/lib/motion/hooks';
 import { scrollToStage } from '@/lib/motion/smoothScroll';
@@ -22,6 +23,7 @@ const NAME = [...'CHINMOY'];
 const TRIANGLE = 'M768 968H191L768 68 1345 968Z';
 const FLOAT = { stiffness: 60, damping: 18 };
 
+const START = `https://wa.me/${PROFILE.whatsapp}?text=${encodeURIComponent('Hi Chinmoy, I want a website.')}`;
 const SOCIALS = [
   ['GitHub', PROFILE.github, FaGithub],
   ['LinkedIn', PROFILE.linkedin, FaLinkedin],
@@ -151,16 +153,39 @@ export function Hero() {
         ))}
 
         <div className="hero-copy hero-copy-left">
-          <p className="hero-headline display">{PROFILE.headline}</p>
+          <p className="hero-headline display">
+            {PROFILE.headline}{' '}
+            <span className="sr-only">
+              {PROFILE.fields.slice(0, -1).join(', ')} and {PROFILE.fields.at(-1)}
+            </span>
+            <span className="hero-fields" aria-hidden="true">
+              {PROFILE.fields.map((field, i) => (
+                <span key={field} style={{ '--i': i } as React.CSSProperties}>
+                  <b>{field}</b>
+                </span>
+              ))}
+            </span>
+          </p>
+          <p className="hero-promise">{PROFILE.promise}</p>
         </div>
         <div className="hero-copy hero-copy-right">
-          <p className="hero-role">{PROFILE.role}</p>
+          <div className="hero-role">
+            <p>{PROFILE.role}</p>
+            <p>
+              {PROJECTS.length} websites live, made with {PROFILE.stack}
+            </p>
+          </div>
           <div className="hero-actions">
             <Magnetic>
               <SiteLink href="/#projects" className="button">
-                View Projects
+                See my work
                 <ArrowDown size={19} aria-hidden="true" />
               </SiteLink>
+            </Magnetic>
+            <Magnetic>
+              <a href={START} target="_blank" rel="noopener noreferrer" className="button button-line">
+                Start a project
+              </a>
             </Magnetic>
             {PROFILE.cv && (
               <a href={PROFILE.cv} download="Chinmoy_Datta_CV.pdf" className="button button-line">

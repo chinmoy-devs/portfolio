@@ -3,13 +3,13 @@ import { Archivo } from 'next/font/google';
 import './globals.css';
 import { SmoothScroll } from '@/components/motion/SmoothScroll';
 import WhatsAppWidget from '@/components/WhatsAppWidget';
+import { PROFILE } from '@/data/profile';
 
 const archivo = Archivo({ variable: '--font-archivo', subsets: ['latin'], axes: ['wdth'] });
 
 export const metadata: Metadata = {
-  title: 'Chinmoy Datta • Full Stack Developer & Researcher',
-  description:
-    'High-impact software engineering, Artificial Intelligence, and next-gen web systems portfolio of Chinmoy Datta.',
+  title: `${PROFILE.name} • ${PROFILE.role}`,
+  description: `I build 3D websites that move as you scroll. ${PROFILE.promise} Made with ${PROFILE.stack}.`,
 };
 
 /** Sets the saved theme before the first paint. Dark is the default. */
