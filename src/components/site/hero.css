@@ -245,7 +245,7 @@
   justify-items: center;
   margin-top: 0.12em;
   perspective: 700px;
-  font-size: 1.4em;
+  font-size: 1.2em;
 }
 .hero-fields span {
   grid-area: 1 / 1;
@@ -254,9 +254,6 @@
   background: var(--blue);
   color: #fff;
   animation: hero-field 8s calc(var(--i) * 2s) infinite backwards;
-}
-.dark .hero-fields span {
-  box-shadow: 0 0 0.7em color-mix(in srgb, var(--blue) 75%, transparent);
 }
 @keyframes hero-field {
   0% {
@@ -360,11 +357,11 @@
   }
   .hero-headline {
     max-width: 7.6em;
-    font-size: min(3.35vw, 6.8svh);
+    font-size: min(2.8vw, 5.7svh);
   }
   .hero-fields {
     justify-items: start;
-    font-size: 1.1em;
+    font-size: 1em;
   }
   .hero-promise {
     max-width: 17em;
