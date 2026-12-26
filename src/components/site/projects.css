@@ -9,7 +9,8 @@
   min-height: 640px;
   overflow: hidden;
   display: grid;
-  grid-template: auto minmax(0, 0.8fr) minmax(0, 1fr) auto / minmax(0, 1fr);
+  /* The words take what the longest of them needs, the laptop gets the rest */
+  grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
   padding: 80px 20px 12px;
 }
 .projects-stage > * {
@@ -81,17 +82,19 @@
 }
 
 .laptop-scene {
-  --lw: min(68vw, 38svh);
+  container-type: size;
   display: grid;
   place-items: center;
   perspective: 1500px;
 }
 .laptop {
+  --lw: min(70vw, 105cqh);
+  --lift: 0%;
   position: relative;
   width: var(--lw);
   aspect-ratio: 16 / 10;
   transform-style: preserve-3d;
-  transform: translateY(calc(-9% + var(--shut) * -14%)) rotateX(calc(-20deg + var(--tumble))) rotateY(var(--spin)) translateZ(calc(var(--lw) * -0.3));
+  transform: translateY(calc(var(--lift) + var(--shut) * -14%)) rotateX(calc(-20deg + var(--tumble))) rotateY(var(--spin)) translateZ(calc(var(--lw) * -0.3));
 }
 .laptop-lid,
 .laptop-screen,
@@ -188,6 +191,7 @@
 .projects-copy {
   display: grid;
   min-width: 0;
+  padding-bottom: 16px;
 }
 .projects-details {
   grid-area: 1 / 1;
@@ -231,7 +235,12 @@
   --button-ink: var(--bg);
   display: flex;
   gap: 10px;
-  margin-top: 18px;
+  margin-top: 14px;
+}
+.projects-links .button {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 15px;
 }
 .projects-nav {
   display: grid;
@@ -265,19 +274,36 @@
 .projects-nav button[aria-pressed="true"]::before {
   opacity: 1;
 }
+@media (max-width: 345px) {
+  .projects-tabs button {
+    padding: 0 8px;
+    font-size: 15px;
+  }
+}
+/* One row of tags, so that the laptop stays large */
+@media (max-width: 899px) and (max-height: 800px) {
+  .projects-tags {
+    max-height: 31px;
+    overflow: hidden;
+  }
+}
 @media (max-width: 899px) and (max-height: 720px) {
   .projects-stage {
     min-height: 540px;
-    grid-template-rows: auto minmax(0, 0.62fr) minmax(0, 1fr) auto;
-  }
-  .laptop-scene {
-    --lw: min(52vw, 25svh);
   }
   .projects-tags {
     display: none;
   }
   .projects-details h3 {
     font-size: min(40px, 9.6vw);
+  }
+}
+@media (max-width: 899px) and (max-height: 620px) {
+  .projects-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
   }
 }
 @media (min-width: 900px) {
@@ -292,14 +318,26 @@
   }
   .projects-copy {
     grid-area: 2 / 1;
+    padding-bottom: 0;
   }
   .projects-details {
     align-self: center;
   }
   .laptop-scene {
-    --lw: min(44vw, 78svh);
     grid-area: 2 / 2;
     perspective: 2000px;
+  }
+  .laptop {
+    --lw: min(44vw, 78svh);
+    --lift: -9%;
+  }
+  .projects-links {
+    margin-top: 18px;
+  }
+  .projects-links .button {
+    min-height: 52px;
+    padding: 0 26px;
+    font-size: 17px;
   }
   .projects-nav {
     gap: 14px;
