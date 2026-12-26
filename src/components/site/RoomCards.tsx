@@ -6,7 +6,7 @@ import { ArrowRight, ArrowUpRight, Mail, Moon, Sun } from 'lucide-react';
 import { FaGithub, FaLinkedin, FaWhatsapp } from 'react-icons/fa';
 import { POSTS, POSTS_ARE_DEMO } from '@/data/posts';
 import { PROFILE, SERVICES } from '@/data/profile';
-import { PROJECTS } from '@/data/projects';
+import { CATEGORIES, PROJECTS } from '@/data/projects';
 import { TIMELINE } from '@/data/timeline';
 import { toggleTheme } from '@/lib/motion/theme';
 import { SiteLink } from './SiteLink';
@@ -97,15 +97,18 @@ export const THINGS: Record<string, Thing> = {
     Body: () => (
       <>
         <ul className="room-list">
-          {PROJECTS.slice(0, 6).map(({ id, name, tagline, light }) => (
-            <li key={id}>
-              <Rise className="room-row">
-                <i style={{ background: light[2] }} />
-                <b>{name}</b>
-                <span>{tagline}</span>
-              </Rise>
-            </li>
-          ))}
+          {CATEGORIES.map((category) => {
+            const projects = PROJECTS.filter((project) => project.category === category);
+            return (
+              <li key={category}>
+                <Rise className="room-row">
+                  <i style={{ background: projects[0].light[2] }} />
+                  <b>{category}</b>
+                  <span>{projects.map(({ name }) => name).join(', ')}</span>
+                </Rise>
+              </li>
+            );
+          })}
         </ul>
         <Go href="/#projects">See all {PROJECTS.length} projects</Go>
       </>
