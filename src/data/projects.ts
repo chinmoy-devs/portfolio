@@ -63,6 +63,19 @@ export const PROJECTS: Project[] = [
     dark: ['#241708', '#f9ead6', '#e8a65a'],
   },
   {
+    id: 'roop',
+    name: 'Roop',
+    category: 'Fashion',
+    tagline: 'Make-up, put together',
+    description:
+      'Roop is Bengali for beauty, and for form. Lipstick, eyeliner, mascara, powder, eyeshadow, brush and nail polish come together piece by piece, then open as one flower in the colours you choose.',
+    tags: [...STORY, 'GLSL'],
+    type: '3D scroll story',
+    demoUrl: 'https://roop-makeup.vercel.app/',
+    light: ['#f4cbd9', '#37081b', '#ad1248'],
+    dark: ['#35121f', '#ffe3eb', '#ff7ba3'],
+  },
+  {
     id: 'burger',
     name: 'Burger',
     category: 'Food',

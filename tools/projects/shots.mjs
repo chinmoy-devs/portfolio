@@ -19,6 +19,7 @@ const SHOTS = {
   prohor: ['prohor-psi', 0, 0.34, 0.94],
   'last-tree': ['the-last-tree-umber', 0, 0.34, 0.82],
   pizza: ['pizza-two-ruddy', 0, 0.7, 0.34],
+  roop: ['roop-makeup', 0, 0.6, 0.93],
   burger: ['burger-lemon-eight', 0, 0.34, 0.82],
   heft: ['heft-gym', 0, 0.22, 0.46],
 };

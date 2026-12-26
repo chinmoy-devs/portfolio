@@ -1,6 +1,6 @@
 .projects {
   /* A little less than a screen for every project */
-  height: 1100svh;
+  height: 1190svh;
 }
 .projects-stage {
   position: sticky;
