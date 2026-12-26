@@ -82,8 +82,9 @@ export function Projects() {
           <motion.div className="laptop" style={laptop}>
             <div className="laptop-lid">
               <div className="laptop-screen">
-                {/* The neighbours are there already, so that nothing has to load when the lid opens */}
-                {PROJECTS.map((project, i) => Math.abs(i - active) < 2 && <Screen key={project.id} project={project} open={i === active} />)}
+                {PROJECTS.map((project, i) => (
+                  <Screen key={project.id} project={project} open={i === active} near={Math.abs(i - active) < 2} />
+                ))}
               </div>
               <div className="laptop-back">
                 <svg viewBox="0 0 24 21" fill="none">
