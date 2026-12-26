@@ -230,8 +230,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  gap: 6px;
+  padding-top: 9px;
   text-align: center;
 }
 .hero-headline {
@@ -239,26 +239,41 @@
   font-size: clamp(23px, 6.8vw, 46px);
   line-height: 1.04;
 }
-/* One field rolls out as the next one rolls in */
+/* A sign that turns by itself, from one field to the next. Four fields of two seconds each */
 .hero-fields {
   display: grid;
-  color: var(--blue);
+  justify-items: center;
+  margin-top: 0.12em;
+  perspective: 700px;
+  font-size: 1.4em;
 }
-.hero-fields > span {
+.hero-fields span {
   grid-area: 1 / 1;
-  overflow: hidden;
-  padding-bottom: 0.16em;
-  margin-bottom: -0.16em;
+  padding: 0.05em 0.34em 0.17em;
+  border-radius: 0.22em;
+  background: var(--blue);
+  color: #fff;
+  animation: hero-field 8s calc(var(--i) * 2s) infinite backwards;
 }
-.hero-fields b {
-  display: block;
-  font-weight: inherit;
-  animation: hero-field 10s calc(var(--i) * 2.5s) cubic-bezier(0.16, 1, 0.3, 1) infinite backwards;
+.dark .hero-fields span {
+  box-shadow: 0 0 0.7em color-mix(in srgb, var(--blue) 75%, transparent);
 }
 @keyframes hero-field {
-  0% { transform: translateY(125%); }
-  6%, 23% { transform: none; }
-  27%, 100% { transform: translateY(-125%); }
+  0% {
+    opacity: 0;
+    transform: rotateX(-100deg);
+    animation-timing-function: cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+  1% { opacity: 1; }
+  7%, 21% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+  25%, 100% {
+    opacity: 0;
+    transform: rotateX(100deg);
+  }
 }
 .hero-promise {
   max-width: 24em;
@@ -307,7 +322,10 @@
     height: 84px;
   }
   .hero-headline {
-    font-size: 23px;
+    font-size: 22px;
+  }
+  .hero-fields {
+    font-size: 1.1em;
   }
   .hero-promise {
     font-size: 16px;
@@ -329,27 +347,29 @@
     font-stretch: 125%;
     letter-spacing: -0.045em;
   }
-  .hero-robot-1 { left: 23%; bottom: auto; top: 42svh; }
+  .hero-robot-1 { left: 18.5%; bottom: 3.5svh; }
   .hero-robot-2 { right: 27.5%; bottom: auto; top: 35svh; }
-  .hero-robot-3 { left: 3.5%; bottom: 4svh; }
+  .hero-robot-3 { left: 3%; bottom: 4svh; }
   .hero-robot-4 { right: 11%; bottom: 5svh; }
   .hero-copy-left {
-    inset: auto auto 32svh clamp(16px, 3.4vw, 56px);
-    width: min(24vw, 400px);
+    inset: auto auto 25svh clamp(16px, 3.4vw, 56px);
+    width: 36vw;
     height: auto;
     display: block;
     text-align: left;
   }
   .hero-headline {
-    font-size: clamp(22px, 2.5vw, 46px);
+    max-width: 7.6em;
+    font-size: min(3.35vw, 6.8svh);
   }
   .hero-fields {
-    display: inline-grid;
-    vertical-align: bottom;
+    justify-items: start;
+    font-size: 1.1em;
   }
   .hero-promise {
-    margin-top: 14px;
-    font-size: clamp(16px, 1.25vw, 21px);
+    max-width: 17em;
+    margin-top: 16px;
+    font-size: clamp(16px, 1.25vw, 22px);
   }
   .hero-copy-right {
     inset: auto clamp(16px, 3.4vw, 56px) 27svh auto;
@@ -378,6 +398,11 @@
     font-size: clamp(15px, 0.95vw, 17px);
   }
 }
+@media (min-width: 768px) and (max-width: 1199px) and (min-aspect-ratio: 1 / 1) {
+  .hero-role p + p {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .hero {
     height: auto;
@@ -388,7 +413,7 @@
   .hero-exit {
     display: none;
   }
-  .hero-fields b {
+  .hero-fields span {
     animation: none;
   }
   .hero-fields > span + span {

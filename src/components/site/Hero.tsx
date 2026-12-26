@@ -161,7 +161,7 @@ export function Hero() {
             <span className="hero-fields" aria-hidden="true">
               {PROFILE.fields.map((field, i) => (
                 <span key={field} style={{ '--i': i } as React.CSSProperties}>
-                  <b>{field}</b>
+                  {field}
                 </span>
               ))}
             </span>
