@@ -23,15 +23,63 @@
     max-width 0.7s cubic-bezier(0.16, 1, 0.3, 1),
     margin 0.7s cubic-bezier(0.16, 1, 0.3, 1),
     padding 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-    background 0.3s,
     color 0.3s;
 }
 .nav[data-scrolled="true"] .nav-bar {
   max-width: 800px;
-  margin: 12px 12px 0;
-  padding: 5px 8px 5px 22px;
-  background: var(--ink-page);
+  margin: 10px 12px 0;
+  height: 50px;
+  padding: 0 9px 0 20px;
   color: var(--paper);
+}
+@media (max-width: 767px) {
+  .nav[data-scrolled="true"] .nav-bar {
+    padding-right: 22px;
+  }
+}
+/* The bar itself, with its drop */
+.nav-body {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--ink-page);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.nav[data-scrolled="true"] .nav-body {
+  opacity: 1;
+}
+.nav-ball {
+  position: absolute;
+  left: -17px;
+  top: -16px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  transform: scale(0);
+  cursor: pointer;
+}
+/* Easy to hit with a thumb */
+.nav-ball::before {
+  content: "";
+  position: absolute;
+  inset: -4px -12px -10px;
+}
+.nav-ball svg {
+  animation: nav-icon 0.4s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes nav-icon {
+  from {
+    transform: scale(0) rotate(-90deg);
+  }
 }
 .nav-name {
   display: inline-flex;
@@ -49,37 +97,23 @@
   position: relative;
   padding: 12px 13px;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 650;
+  transition: transform 0.35s cubic-bezier(0.2, 1.5, 0.4, 1), opacity 0.2s;
 }
-.nav-links a::after {
-  content: "";
-  position: absolute;
-  inset: auto 13px 8px;
-  height: 2px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+.nav[data-scrolled="true"] .nav-links a {
+  opacity: 0.78;
 }
-.nav-links a > span {
-  position: relative;
+/* Makes room for the drop below it */
+.nav[data-scrolled="true"] .nav-links a[data-lit] {
+  opacity: 1;
 }
-/* Glides to the link of the section that is on the screen */
-.nav-links .nav-active {
-  position: absolute;
-  inset: 3px 0;
-  border-radius: 99px;
-  background: var(--blue);
+.nav[data-scrolled="true"] [data-lit] {
+  transform: translateY(-6px);
 }
-.nav-links a[aria-current] {
-  color: #fff;
-}
-.nav-links a[aria-current]::after {
-  content: none;
-}
-.nav-links a:hover::after {
-  transform: scaleX(1);
-  transform-origin: left;
+@media (hover: hover) {
+  .nav[data-scrolled="false"] .nav-links a:hover {
+    color: var(--label);
+  }
 }
 .nav-toggle {
   min-height: 44px;
@@ -87,6 +121,7 @@
   font-size: 17px;
   font-weight: 700;
   cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.2, 1.5, 0.4, 1);
 }
 .nav-panel {
   position: absolute;
@@ -100,13 +135,17 @@
   background: var(--blue);
   color: #fff;
   font-size: clamp(44px, 14vw, 80px);
-  clip-path: polygon(50% -10%, 50% -10%, 50% -10%);
+  /* Grows out of the drop */
+  clip-path: circle(0 at calc(100% - 74px) 60px);
   visibility: hidden;
   transition:
     clip-path 0.7s cubic-bezier(0.7, 0, 0.2, 1),
     visibility 0s 0.7s;
 }
 .nav-panel a {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
   transform: translateY(60px);
   opacity: 0;
   transition:
@@ -114,12 +153,11 @@
     opacity 0.4s;
 }
 .nav-panel a[aria-current] {
-  text-decoration: underline 0.09em;
-  text-underline-offset: 0.12em;
+  color: #000;
 }
 .nav[data-open="true"] .nav-panel {
   pointer-events: auto;
-  clip-path: polygon(50% -110%, 260% 110%, -160% 110%);
+  clip-path: circle(150% at calc(100% - 74px) 60px);
   visibility: visible;
   transition:
     clip-path 0.7s cubic-bezier(0.7, 0, 0.2, 1),
@@ -131,8 +169,12 @@
 }
 .nav[data-open="true"] .nav-bar {
   --logo-d: #000;
-  background: transparent;
   color: #fff;
+}
+.nav[data-open="true"] .nav-body,
+.nav[data-open="true"] .nav-ball {
+  opacity: 0;
+  pointer-events: none;
 }
 @media (min-width: 768px) {
   .nav-links {
@@ -141,5 +183,8 @@
   .nav-toggle,
   .nav-panel {
     display: none;
+  }
+  .nav-ball {
+    pointer-events: none;
   }
 }
