@@ -6,9 +6,10 @@ export const PROFILE = {
   headline: 'I build 3D websites for',
   fields: ['fashion', 'food', 'gyms', 'cars'],
   promise: 'Design, code, payment and launch, all from one developer.',
-  stack: 'Next.js, React, three.js and TypeScript',
+  stack: 'Next.js, React, three.js and Laravel',
   fullName: 'Chinmoy Datta Priom',
   company: 'Russkin Bright',
+  companyUrl: 'https://russkinbright.com',
   university: 'Leading University',
   city: 'Sylhet',
   /** One sentence or two, cut where the film may pause. */

@@ -10,7 +10,7 @@ export const PERSON = {
   name: PROFILE.name,
   alternateName: PROFILE.fullName,
   jobTitle: PROFILE.role,
-  worksFor: { '@type': 'Organization', name: PROFILE.company },
+  worksFor: { '@type': 'Organization', name: PROFILE.company, url: PROFILE.companyUrl },
   alumniOf: { '@type': 'CollegeOrUniversity', name: PROFILE.university },
   address: { '@type': 'PostalAddress', addressLocality: PROFILE.city, addressCountry: 'BD' },
   url: SITE_URL,

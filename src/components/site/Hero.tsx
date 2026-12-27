@@ -7,6 +7,7 @@ import { ArrowDown, Download } from 'lucide-react';
 import { FaGithub, FaLinkedin, FaWhatsapp } from 'react-icons/fa';
 import { PROFILE } from '@/data/profile';
 import { PROJECTS } from '@/data/projects';
+import { PORTAL_SITES } from '@/data/work';
 import { clamp, ease, lerp, seg } from '@/lib/motion/math';
 import { usePrefersReducedMotion, useStageProgress, vars } from '@/lib/motion/hooks';
 import { scrollToStage } from '@/lib/motion/smoothScroll';
@@ -172,7 +173,7 @@ export function Hero() {
           <div className="hero-role">
             <p>{PROFILE.role}</p>
             <p>
-              {PROJECTS.length} websites live, made with {PROFILE.stack}
+              {PROJECTS.length + PORTAL_SITES.length + 1} websites live, made with {PROFILE.stack}
             </p>
           </div>
           <div className="hero-actions">

@@ -7,6 +7,7 @@ import { FaGithub, FaLinkedin, FaWhatsapp } from 'react-icons/fa';
 import { TOPICS } from '@/data/posts';
 import { PROFILE, SERVICES } from '@/data/profile';
 import { CATEGORIES, PROJECTS } from '@/data/projects';
+import { PATHCHORCHA, PORTAL_SITES } from '@/data/work';
 import { TIMELINE } from '@/data/timeline';
 import { toggleTheme } from '@/lib/motion/theme';
 import { useLatestPosts } from './LatestPosts';
@@ -109,8 +110,15 @@ export const THINGS: Record<string, Thing> = {
               </li>
             );
           })}
+          <li>
+            <Rise className="room-row">
+              <i style={{ background: '#028bef' }} />
+              <b>At work</b>
+              <span>{[PATHCHORCHA, ...PORTAL_SITES].map(({ name }) => name).join(', ')}</span>
+            </Rise>
+          </li>
         </ul>
-        <Go href="/#projects">See all {PROJECTS.length} projects</Go>
+        <Go href="/#projects">See all projects</Go>
       </>
     ),
   },
