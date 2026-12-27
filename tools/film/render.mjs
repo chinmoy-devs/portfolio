@@ -55,6 +55,7 @@ const server = createServer((req, res) => {
       : path === '/scene.html' ? page
       : path === '/font.json' ? readFileSync(join(work, 'font.json'))
       : path.startsWith('/three/') ? readFileSync(join(work, 'node_modules', path))
+      : path.startsWith('/public/') ? readFileSync(join(root, path))
       : readFileSync(join(import.meta.dirname, path));
     res.writeHead(200, { 'content-type': type }).end(body);
   } catch {

@@ -463,99 +463,21 @@ cylinder(0.09, 0.09, 0.1, plastic, 0, -0.35, -0.16, monitor).rotation.x = Math.P
 box(0.95, 0.025, 0.6, alu, 0, -1.158, -0.06, 0.012, monitor);
 // Six little screens that come out of it, each with another kind of work on it
 const UI = 'Segoe UI, Arial';
-const page = (title, ground, ink, accent, kind) =>
-  paint(1080, 690, (x, w, h) => {
-    const soft = `${ink}14`;
-    const dim = `${ink}99`;
-    plate(x, 0, 0, w, h, ground);
-    x.textBaseline = 'middle';
-    // The bar of a browser
-    plate(x, 0, 0, w, 54, soft);
-    ['#e0605a', '#d9a741', '#57a85a'].forEach((c, i) => plate(x, 22 + i * 28, 19, 16, 16, c, 8));
-    plate(x, 130, 12, w - 260, 30, soft, 15);
-    say(x, title, 44, 104, ink, `700 36px ${UI}`);
-    plate(x, w - 200, 84, 156, 42, accent, 8);
-    const card = (a, b, c, d) => {
-      x.shadowColor = 'rgba(0,0,0,.18)';
-      x.shadowBlur = 16;
-      x.shadowOffsetY = 4;
-      plate(x, a, b, c, d, ground, 10);
-      x.shadowColor = 'transparent';
-      plate(x, a, b, c, d, soft, 10);
-    };
-    const words = (a, b, c, k = 1) => plate(x, a, b, c, 9, k ? `${ink}55` : dim, 5);
-    if (kind === 0)
-      for (let i = 0; i < 6; i++) {
-        const [a, b] = [44 + (i % 3) * 338, 156 + Math.floor(i / 3) * 262];
-        card(a, b, 316, 240);
-        const g = x.createLinearGradient(a, b, a + 316, b + 150);
-        g.addColorStop(0, ['#8a6d52', '#50687c', '#6d7a5a', '#7a5563', '#4f5b6b', '#94836a'][i]);
-        g.addColorStop(1, ['#c9ab86', '#93abc0', '#a9b692', '#b98c9b', '#8d9bac', '#d0c1a5'][i]);
-        x.fillStyle = g;
-        x.beginPath();
-        x.roundRect(a, b, 316, 150, [10, 10, 0, 0]);
-        x.fill();
-        words(a + 18, b + 172, 170, 0);
-        words(a + 18, b + 196, 110);
-        say(x, ['24.00', '58.00', '16.50', '42.00', '99.00', '31.00'][i], a + 226, b + 186, ink, `600 26px ${UI}`);
-      }
-    if (kind === 1)
-      ['To do', 'Doing', 'Done'].forEach((name, i) => {
-        say(x, name, 48 + i * 338, 172, dim, `600 24px ${UI}`);
-        for (let k = 0; k < 4 - (i % 2); k++) {
-          card(44 + i * 338, 200 + k * 116, 316, 100);
-          plate(x, 60 + i * 338, 216 + k * 116, 56, 8, ['#c77b4a', accent, '#5a9a78'][(i + k) % 3], 4);
-          words(60 + i * 338, 240 + k * 116, 220 - ((k * 47) % 90), 0);
-          words(60 + i * 338, 264 + k * 116, 140);
-        }
-      });
-    if (kind === 2) {
-      ['Visits', 'Signups', 'Sales'].forEach((name, i) => {
-        card(44 + i * 338, 156, 316, 118);
-        say(x, name, 64 + i * 338, 188, dim, `22px ${UI}`);
-        say(x, ['48,210', '1,932', '12.4k'][i], 64 + i * 338, 234, ink, `600 38px ${UI}`);
-      });
-      card(44, 298, w - 88, 350);
-      for (let i = 0; i < 24; i++) {
-        const tall = 90 + 150 * (0.5 + 0.5 * Math.sin(i * 0.55)) * (0.55 + i / 50);
-        plate(x, 76 + i * 39, 622 - tall, 23, tall, i === 19 ? accent : `${accent}66`, 4);
-      }
-    }
-    if (kind === 3) {
-      const g = x.createLinearGradient(44, 156, 460, 640);
-      g.addColorStop(0, '#2f4a56');
-      g.addColorStop(1, '#a88f6d');
-      x.fillStyle = g;
-      x.beginPath();
-      x.roundRect(44, 156, 420, 490, 10);
-      x.fill();
-      say(x, 'Small tools, well made', 500, 190, ink, '700 44px Georgia');
-      for (let i = 0; i < 14; i++) words(500, 246 + i * 28 + Math.floor(i / 5) * 14, i % 5 === 4 ? 260 : 530 - ((i * 37) % 60));
-    }
-    if (kind === 4) {
-      const dots = [[180, 230], [420, 190], [760, 260], [930, 420], [300, 440], [560, 400], [760, 580], [430, 610], [130, 590]];
-      x.strokeStyle = `${ink}40`;
-      x.lineWidth = 2.5;
-      for (const a of dots) for (const b of dots) if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 330) (x.beginPath(), x.moveTo(...a), x.lineTo(...b), x.stroke());
-      dots.forEach(([a, b], i) => {
-        plate(x, a - 24, b - 24, 48, 48, i % 3 ? '#54687a' : accent, 24);
-        plate(x, a - 9, b - 9, 18, 18, ground, 9);
-      });
-    }
-    if (kind === 5)
-      ['How do I start?', 'Tell me what you want to build.', 'A room that reacts to a click.', 'Good. Here is a first plan.'].forEach((text, i) => {
-        x.font = `27px ${UI}`;
-        const long = x.measureText(text).width + 56;
-        const a = i % 2 ? 44 : w - 44 - long;
-        plate(x, a, 166 + i * 116, long, 76, i % 2 ? `${ink}1c` : accent, 20);
-        say(x, text, a + 28, 205 + i * 116, i % 2 ? ink : '#ffffff');
-      });
+const page = (photo) =>
+  paint(1440, 920, (x, w, h) => {
+    x.imageSmoothingQuality = 'high';
+    plate(x, 0, 0, w, h, '#f1f3f5');
+    // The bar of a browser, and under it the start of the website
+    ['#e0605a', '#d9a741', '#57a85a'].forEach((c, i) => plate(x, 30 + i * 37, 25, 22, 22, c, 11));
+    plate(x, 174, 16, w - 348, 40, '#1d232914', 20);
+    x.drawImage(photo, 0, 0, photo.width, (photo.width * (h - 72)) / w, 0, 72, w, h - 72);
   });
-const PAGES = [['Shop', '#f6f4f0', '#22262b', '#2f5f7d'], ['Board', '#eceff2', '#1d2329', '#2c6fa8'], ['Reports', '#ffffff', '#1c2127', '#2c6fa8'], ['Journal', '#f7f3ea', '#26221d', '#7a5a3a'], ['Network', '#191c21', '#e3e7ec', '#4aa3df'], ['Assistant', '#15181d', '#e6eaef', '#2c6fa8']];
-const pages = PAGES.map((p, i) => {
+/** Real work, one of every kind: see src/data/projects.ts and work.ts. */
+const PAGES = await Promise.all(['projects/suto-1', 'projects/burger-1', 'work/pathchorcha', 'projects/rickshaw-1', 'work/knowledge-dock', 'projects/fota-1'].map((name) => image(`/public/${name}.webp`)));
+const pages = PAGES.map((p) => {
   const g = group(monitor, 0, 0, 0);
   box(0.862, 0.557, 0.014, plastic, 0, 0, 0, 0.006, g);
-  lit(page(...p, i), 0.846, 0.541, 0, 0, 0.0078, g);
+  lit(page(p), 0.846, 0.541, 0, 0, 0.0078, g);
   g.visible = false;
   return g;
 });

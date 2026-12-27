@@ -62,6 +62,8 @@
 .hero-cubes {
   position: absolute;
   inset: 0;
+  /* The photograph lies above its cubes, but not above what follows on the page */
+  isolation: isolate;
 }
 .cubes {
   position: absolute;
@@ -115,7 +117,6 @@
 }
 .hero-touch {
   position: absolute;
-  z-index: 1;
   left: calc(50% - var(--unit));
   top: calc(var(--cy) - var(--unit));
   width: calc(var(--unit) * 2);
@@ -130,7 +131,6 @@
   --mid: calc(var(--cy) * var(--still) + 50% * (1 - var(--still)));
   position: absolute;
   inset: 0;
-  z-index: 2;
   background: var(--blue);
   clip-path: polygon(
     50% calc(var(--mid) - var(--r)),
@@ -229,7 +229,6 @@
 
 .hero-robot {
   position: absolute;
-  z-index: 1;
   pointer-events: none;
   width: var(--robot);
   transform: translate3d(
