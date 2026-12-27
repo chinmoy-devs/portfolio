@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { motion, useMotionValueEvent, useSpring, useTransform } from 'framer-motion';
 import { ArrowDown, Download } from 'lucide-react';
@@ -13,15 +13,15 @@ import { usePrefersReducedMotion, useStageProgress, vars } from '@/lib/motion/ho
 import { scrollToStage } from '@/lib/motion/smoothScroll';
 import { Magnetic } from '@/components/motion/Magnetic';
 import { About, PlainAbout } from './About';
+import { Cubes } from './Cubes';
 import { Film } from './Film';
 import { Room } from './Room';
 import { SiteLink } from './SiteLink';
+import type { CubesEvent } from './cubes.worker';
 import type { FilmEvent } from './film.worker';
 import './hero.css';
 
 const NAME = [...'CHINMOY'];
-/** Starts halfway along the base: the ends of a drawn line do not join, and there that cannot be seen. */
-const TRIANGLE = 'M768 968H191L768 68 1345 968Z';
 const FLOAT = { stiffness: 60, damping: 18 };
 
 const START = `https://wa.me/${PROFILE.whatsapp}?text=${encodeURIComponent('Hi Chinmoy, I want a website.')}`;
@@ -30,6 +30,11 @@ const SOCIALS = [
   ['LinkedIn', PROFILE.linkedin, FaLinkedin],
   ['WhatsApp', `https://wa.me/${PROFILE.whatsapp}`, FaWhatsapp],
 ] as const;
+
+/** Milliseconds a clear photograph stays. Only the first one goes sooner, so nobody misses it. */
+const STAY = [2600, 20000];
+/** Milliseconds each of PROFILE.fields stays in the headline. */
+const WORD = 2600;
 
 /** Share of the scroll that opens the portal. The rest is the film. */
 const OPENING = 0.157;
@@ -49,8 +54,8 @@ const momentAt = (p: number) => {
 };
 
 /**
- * The neon triangle is a portal: it grows until the page is inside it, a film flies on
- * from there, and a second triangle opens onto the rest of the page.
+ * He is made of cubes, which fly apart and find back together. The scroll throws them at the reader,
+ * one of them opens, and a film flies on from there. At its end a second cube opens onto the rest of the page.
  */
 export function Hero() {
   const section = useRef<HTMLElement>(null);
@@ -80,23 +85,52 @@ export function Hero() {
       setState(null);
     } else setState((now) => (now === 'leaving' || !now ? now : event === 'started' ? 'flying' : 'there'));
   }, []);
+  /** How often the portrait has fallen apart, and whether it is complete again. */
+  const [turn, setTurn] = useState(0);
+  const [whole, setWhole] = useState(true);
+  /** Null until it is known whether there are cubes. Without them the photographs just take turns. */
+  const [cubes, setCubes] = useState<boolean | null>(null);
+  /** At the top of the page, where it happens by itself. */
+  const [resting, setResting] = useState(true);
+  const onCubes = useCallback((event: CubesEvent) => {
+    setCubes(event === 'whole');
+    setWhole(true);
+  }, []);
+  const fallApart = useCallback(() => {
+    if (!whole || cubes === null) return;
+    setTurn((n) => n + 1);
+    setWhole(!cubes);
+  }, [whole, cubes]);
+  useEffect(() => {
+    if (reduced || !resting || !whole || cubes === null) return;
+    const timer = setTimeout(fallApart, STAY[turn ? 1 : 0]);
+    return () => clearTimeout(timer);
+  }, [reduced, resting, whole, cubes, turn, fallApart]);
   // Shapes that cost a lot to paint are only there while they can be seen
   const [part, setPart] = useState<ReturnType<typeof partAt>>('opening');
   useMotionValueEvent(scroll, 'change', (p) => {
     setPart(partAt(p));
+    setResting(p < 0.004);
     if (thing && Math.abs(window.scrollY - openedAt.current) > LEAVE) closeThing();
   });
+  const [word, setWord] = useState(0);
+  useEffect(() => {
+    if (reduced || !resting) return;
+    const timer = setInterval(() => setWord((n) => n + 1), WORD);
+    return () => clearInterval(timer);
+  }, [reduced, resting]);
   const mouseX = useSpring(0, FLOAT);
   const mouseY = useSpring(0, FLOAT);
+
+  const burst = useTransform(progress, (p) => seg(p, 0.02, 0.6, ease.in));
 
   const stage = vars({
     '--copy': useTransform(progress, (p) => seg(p, 0.02, 0.24)),
     '--part': useTransform(progress, (p) => seg(p, 0.04, 0.55, ease.in)),
     '--fly': useTransform(progress, (p) => seg(p, 0.06, 0.5, ease.in)),
-    '--sink': useTransform(progress, (p) => seg(p, 0.16, 0.56, ease.in)),
-    '--fill': useTransform(progress, (p) => seg(p, 0.03, 0.2)),
-    '--grow': useTransform(progress, (p) => 1 + 9 * seg(p, 0.3, 0.92, ease.in3)),
-    '--still': useTransform(progress, (p) => 1 - seg(p, 0.3, 0.8)),
+    '--grow': useTransform(progress, (p) => seg(p, 0.2, 0.96, ease.in3)),
+    '--shut': useTransform(progress, (p) => 1 - seg(p, 0.4, 0.6)),
+    '--still': useTransform(progress, (p) => 1 - seg(p, 0.4, 0.9)),
     '--exit': useTransform(scroll, (p) => seg(p, EXIT, 1, ease.in3)),
     '--mx': mouseX,
     '--my': mouseY,
@@ -122,30 +156,20 @@ export function Hero() {
           ))}
         </h1>
 
+        <Cubes turn={turn} whole={whole} burst={burst} visible={part === 'opening'} area={section} onEvent={onCubes} />
+        {cubes && <button type="button" className="hero-touch" aria-label="Take the portrait apart" onClick={fallApart} />}
+
+        <div className="hero-rim" aria-hidden="true" />
         <div className="hero-fill">
           <Film moment={moment} clip={state === 'leaving' ? null : thing} warm={warm} onEvent={onFilm} />
-        </div>
-        <div className="hero-frame">
-          <svg viewBox="0 0 1536 1024" fill="none" aria-hidden="true" className="hero-triangle">
-            {[56, 48, 41].map((wide) => (
-              <path key={wide} d={TRIANGLE} pathLength="1" className="hero-glow" strokeWidth={wide} />
-            ))}
-            <path d={TRIANGLE} pathLength="1" className="hero-neon" />
-            <path d={TRIANGLE} pathLength="1" className="hero-core" />
-          </svg>
-          <div className="hero-me">
-            <Image
-              src="/hero-image/chinmoy-hoodie.webp"
-              alt="Portrait of Chinmoy Datta"
-              width={1100}
-              height={1065}
-              preload
-              sizes="(max-width: 767px) 50vw, 43vw"
-            />
+          <div className="hero-lid" aria-hidden="true">
+            <i />
+            <i />
+            <i />
           </div>
         </div>
 
-        {[1, 2, 3, 4].map((n) => (
+        {[3, 4].map((n) => (
           <div key={n} className={`hero-robot hero-robot-${n}`} aria-hidden="true">
             <div style={{ animationDelay: `${0.5 + n * 0.12}s` }}>
               <Image src={`/robots/blue-${n}.webp`} alt="" width={280} height={280} loading="eager" />
@@ -160,8 +184,8 @@ export function Hero() {
               {PROFILE.fields.slice(0, -1).join(', ')} and {PROFILE.fields.at(-1)}
             </span>
             <span className="hero-fields" aria-hidden="true">
-              {PROFILE.fields.map((field, i) => (
-                <span key={field} style={{ '--i': i } as React.CSSProperties}>
+              {PROFILE.fields.map((field, i, { length }) => (
+                <span key={field} data-now={i === word % length || undefined} data-was={(word > 0 && i === (word - 1) % length) || undefined}>
                   {field}
                 </span>
               ))}
