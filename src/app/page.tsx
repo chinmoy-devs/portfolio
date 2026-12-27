@@ -1,12 +1,12 @@
 import { Navbar } from '@/components/site/Navbar';
 import { Hero } from '@/components/site/Hero';
-import { Services } from '@/components/site/Services';
 import { Skills } from '@/components/site/Skills';
 import { Projects } from '@/components/site/Projects';
 import { Work } from '@/components/site/Work';
 import { Build } from '@/components/site/Build';
 import { Journey } from '@/components/site/Journey';
 import { Writing } from '@/components/site/Writing';
+import { Cable } from '@/components/site/Cable';
 import { Contact } from '@/components/site/Contact';
 import { Footer } from '@/components/site/Footer';
 import { JsonLd } from '@/components/site/JsonLd';
@@ -30,7 +30,7 @@ export default async function Home() {
       <Navbar />
       <main>
         <Hero />
-        <Services />
+        <Cable />
         <Skills />
         <Build />
         <Projects />

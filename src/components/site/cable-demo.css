@@ -1,0 +1,457 @@
+/* The cable runs into the screen from the left and leaves it on the right: its line is at 53% of the stage */
+.cable-demo {
+  position: absolute;
+  right: 3.2vw;
+  top: 53%;
+  width: 26.5vw;
+  max-width: 480px;
+  translate: 0 -68%;
+  padding: 16px;
+  border-radius: 22px;
+  background: #060a14;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tone) 75%, transparent), 0 0 70px -12px var(--tone), 0 24px 50px #000a;
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.86;
+  transition: 0.35s ease-in;
+  transition-property: opacity, scale, visibility;
+}
+.cable-demo[data-on] {
+  visibility: visible;
+  opacity: 1;
+  scale: 1;
+  transition: 0.7s 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-property: opacity, scale, visibility;
+}
+.cable-demo > p {
+  margin-bottom: 12px;
+  font-size: clamp(16px, 1.4vw, 22px);
+  font-weight: 750;
+  line-height: 1.2;
+}
+.demo-screen {
+  position: relative;
+  height: clamp(150px, 27svh, 250px);
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0a0f1a;
+}
+.demo-screen em {
+  font-style: normal;
+}
+.demo-page {
+  position: relative;
+  height: 100%;
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+}
+.demo-page i {
+  display: block;
+  height: 9px;
+  border-radius: 9px;
+  background: #d5dde8;
+}
+.demo-bar {
+  height: 20px;
+  /* Three dots, and nothing after them */
+  background: linear-gradient(#e6ebf2, #e6ebf2) 45px 0 no-repeat, radial-gradient(circle, #9aa7b8 3px, transparent 3.5px) 3px 50% / 13px 100% repeat-x, #e6ebf2;
+}
+
+/* 1. A click on the button */
+.demo-shop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(100% - 20px);
+  padding: 0 7%;
+}
+.demo-shop > div {
+  display: grid;
+  gap: 9px;
+  width: 52%;
+}
+.demo-shop b {
+  font-size: 23px;
+  line-height: 1.1;
+}
+.demo-shop i:nth-of-type(2) {
+  width: 66%;
+}
+.demo-pizza {
+  width: 32%;
+  height: auto;
+  max-height: 84%;
+  color: #e2562b;
+}
+.demo-order {
+  display: grid;
+  justify-self: start;
+  margin-top: 5px;
+  padding: 9px 16px;
+  border-radius: 99px;
+  background: #0a0f1a;
+  color: #fff;
+  white-space: nowrap;
+}
+.demo-order em {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.demo-order em:last-child {
+  opacity: 0;
+}
+.demo-pointer {
+  position: absolute;
+  left: 26%;
+  top: 80%;
+}
+[data-on] .demo-pointer {
+  animation: demo-point 4.5s infinite;
+}
+[data-on] .demo-order {
+  animation: demo-press 4.5s infinite;
+}
+[data-on] .demo-order em:first-child {
+  animation: demo-hide 4.5s infinite;
+}
+[data-on] .demo-order em:last-child {
+  animation: demo-show 4.5s infinite;
+}
+@keyframes demo-point {
+  0%, 8% { transform: translate(150px, 34px); }
+  34%, 88% { transform: none; }
+  100% { transform: translate(150px, 34px); }
+}
+@keyframes demo-press {
+  0%, 38% { scale: 1; background: #0a0f1a; }
+  42% { scale: 0.88; background: #0a0f1a; }
+  48%, 90% { scale: 1; background: #0b8a5c; }
+  100% { scale: 1; background: #0a0f1a; }
+}
+@keyframes demo-hide {
+  0%, 42% { opacity: 1; }
+  45%, 92% { opacity: 0; }
+  98%, 100% { opacity: 1; }
+}
+@keyframes demo-show {
+  0%, 42% { opacity: 0; }
+  45%, 92% { opacity: 1; }
+  98%, 100% { opacity: 0; }
+}
+
+/* 2. The order runs into the database */
+.demo-back {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  color: #fff;
+}
+.demo-from {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  background: #fff;
+  color: #0a0f1a;
+  font-size: 13px;
+}
+.demo-wire {
+  position: relative;
+  flex: 1;
+  min-width: 14px;
+  height: 3px;
+  background: linear-gradient(90deg, #ffffff30, var(--tone));
+}
+.demo-wire::after {
+  content: "";
+  position: absolute;
+  inset: -4px auto auto 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--tone);
+  opacity: 0;
+}
+[data-on] .demo-wire::after {
+  animation: demo-run 1.4s ease-in infinite;
+}
+@keyframes demo-run {
+  0% { left: 0; opacity: 1; }
+  80% { left: calc(100% - 8px); opacity: 1; }
+  100% { left: calc(100% - 8px); opacity: 0; }
+}
+.demo-base {
+  flex: none;
+  color: var(--tone);
+}
+.demo-back ul {
+  display: grid;
+  gap: 8px;
+  margin-left: 9px;
+}
+.demo-back li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: #ffffff1c;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.demo-back li svg {
+  flex: none;
+  color: #4be3a5;
+}
+[data-on] .demo-back li {
+  animation: demo-row 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+@keyframes demo-row {
+  from { opacity: 0; transform: translateX(-26px); }
+}
+
+/* 3. The shop climbs to the top */
+.demo-fast {
+  --head: 46px;
+  --step: calc((100% - 44px) / 3);
+  position: relative;
+  height: 100%;
+}
+.demo-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 99px;
+  background: #fff;
+}
+.demo-search em {
+  overflow: hidden;
+  white-space: nowrap;
+}
+[data-on] .demo-search em {
+  animation: demo-type 1.1s 0.5s steps(13) backwards;
+}
+@keyframes demo-type {
+  from { max-width: 0; }
+  to { max-width: 9em; }
+}
+.demo-result {
+  position: absolute;
+  inset: auto 0;
+  top: calc(var(--head) + var(--step) * var(--row));
+  height: calc(var(--step) - 7px);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #ffffff40 46%, transparent 46%) 14px 50% / 100% 9px no-repeat, #ffffff14;
+}
+.demo-result:nth-child(2) { --row: 0; }
+.demo-result:nth-child(3) { --row: 1; }
+.demo-result:nth-child(4) { --row: 2; }
+.demo-ours {
+  background: var(--tone);
+  color: #1c0206;
+}
+.demo-ours svg:last-child {
+  margin-left: auto;
+}
+[data-on] .demo-ours {
+  animation: demo-climb 1.1s 1.8s cubic-bezier(0.7, 0, 0.2, 1) backwards;
+}
+[data-on] .demo-result:not(.demo-ours) {
+  animation: demo-sink 1.1s 1.8s cubic-bezier(0.7, 0, 0.2, 1) backwards;
+}
+@keyframes demo-climb {
+  from { top: calc(var(--head) + var(--step) * 2); }
+}
+@keyframes demo-sink {
+  from { top: calc(var(--head) + var(--step) * (var(--row) - 1)); }
+}
+
+/* 4. One page, three widths */
+.demo-fits {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  color: #fff;
+}
+.demo-fits .demo-page {
+  flex: 1;
+  width: 30%;
+  min-height: 0;
+}
+.demo-blocks {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+  padding: 9px;
+}
+.demo-blocks svg {
+  flex: 1 1 100%;
+  padding: 5px 0;
+  border-radius: 8px;
+  background: #ffe7dc;
+  color: #e2562b;
+}
+.demo-blocks i {
+  flex: 1 1 62px;
+  height: clamp(30px, 6svh, 58px);
+  border-radius: 7px;
+}
+.demo-blocks i:last-child {
+  background: var(--tone);
+}
+.demo-fits > p {
+  display: flex;
+  gap: 16px;
+  padding-top: 8px;
+  font-size: 14px;
+}
+[data-on] .demo-fits .demo-page {
+  animation: demo-width 6s infinite cubic-bezier(0.7, 0, 0.2, 1);
+}
+[data-on] .demo-fits > p span {
+  animation: demo-name 6s infinite;
+}
+.demo-fits > p span:nth-child(1) { animation-delay: 0s; }
+.demo-fits > p span:nth-child(2) { animation-delay: -4s !important; }
+.demo-fits > p span:nth-child(3) { animation-delay: -2s !important; }
+@keyframes demo-width {
+  0%, 26% { width: 100%; }
+  36%, 60% { width: 58%; }
+  70%, 93% { width: 30%; }
+  100% { width: 100%; }
+}
+@keyframes demo-name {
+  0%, 28% { opacity: 1; color: var(--tone); }
+  34%, 96% { opacity: 0.4; color: #fff; }
+  100% { opacity: 1; color: var(--tone); }
+}
+
+/* The plug is in */
+.cable-live {
+  position: absolute;
+  left: 50%;
+  top: 28%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  translate: -50% 0;
+  padding: 16px 28px;
+  border-radius: 99px;
+  background: #fff;
+  color: #000;
+  font-size: clamp(18px, 2vw, 30px);
+  font-weight: 750;
+  white-space: nowrap;
+  opacity: 0;
+  scale: 0.5;
+  transition: 0.25s;
+}
+.cable-live::before {
+  content: "";
+  width: 0.65em;
+  height: 0.65em;
+  border-radius: 50%;
+  background: #12b76a;
+}
+.cable-live[data-on] {
+  opacity: 1;
+  scale: 1;
+  transition: 0.6s 0.1s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+/* Upright screens: above the drawing */
+@media (max-aspect-ratio: 1/1) {
+  .cable-demo {
+    right: auto;
+    left: 50%;
+    top: 84px;
+    width: min(310px, 82vw);
+    translate: -50% 0;
+    padding: 10px 11px 11px;
+    border-radius: 17px;
+  }
+  .cable-demo > p {
+    margin-bottom: 7px;
+    font-size: 16px;
+  }
+  .demo-screen {
+    height: clamp(94px, 15.5svh, 210px);
+    font-size: 13px;
+  }
+  .demo-shop b {
+    font-size: 18px;
+  }
+  .demo-shop > div {
+    gap: 6px;
+  }
+  .demo-order {
+    margin-top: 1px;
+    padding: 5px 13px;
+  }
+  .demo-pizza {
+    width: 26%;
+  }
+  .demo-bar {
+    height: 14px;
+  }
+  .demo-shop {
+    height: calc(100% - 14px);
+  }
+  .demo-back ul {
+    gap: 5px;
+  }
+  .demo-back li {
+    padding: 4px 9px;
+    font-size: 12px;
+  }
+  .demo-fast {
+    --head: 32px;
+    --step: calc((100% - 30px) / 3);
+  }
+  .demo-search {
+    height: 27px;
+  }
+  .demo-result {
+    height: calc(var(--step) - 4px);
+    border-radius: 7px;
+  }
+  .demo-blocks {
+    gap: 5px;
+    padding: 6px;
+  }
+  .demo-blocks svg {
+    height: 30px;
+  }
+  .demo-blocks i {
+    height: 24px;
+  }
+  .demo-fits > p {
+    padding-top: 4px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cable-demo,
+  .cable-demo *,
+  .cable-demo ::after,
+  .cable-live {
+    animation: none !important;
+    transition: none !important;
+  }
+}

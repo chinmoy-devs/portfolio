@@ -2,15 +2,20 @@
   --bg: #f9a3ef;
   --ink: #2c0329;
   --sheet: #fff;
+  --envelope: #ff6fe3;
+  --lining: #b01f97;
   background: var(--bg);
   color: var(--ink);
-  padding: clamp(90px, 16svh, 170px) clamp(20px, 5vw, 90px);
+  /* The envelope runs out of the bottom edge */
+  padding: clamp(90px, 16svh, 170px) clamp(20px, 5vw, 90px) 130px;
   overflow: clip;
 }
 .dark .contact {
   --bg: #4a0a45;
   --ink: #ffe4fb;
   --sheet: #1b0419;
+  --envelope: #d63cc0;
+  --lining: #7a1068;
 }
 .contact-inner {
   max-width: 1300px;
@@ -39,11 +44,42 @@
   display: grid;
   min-height: 540px;
   align-items: center;
+  perspective: 1400px;
 }
 .contact-desk > * {
   grid-area: 1 / 1;
 }
+/* The big envelope is pulled down from the letter while the section comes in */
+.contact-flap,
+.contact-pocket {
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  top: calc(100% - 26px);
+  height: 440px;
+  pointer-events: none;
+  transform: translateY(calc(var(--in) * -100%));
+  transition: translate 0.5s cubic-bezier(0.6, 0, 0.8, 0.4);
+}
+.contact-pocket {
+  z-index: 2;
+  border-radius: 0 0 18px 18px;
+  background: linear-gradient(#fff3, #0000 40%), var(--envelope);
+  clip-path: polygon(0 0, 50% 30%, 100% 0, 100% 100%, 0 100%);
+}
+.contact-flap {
+  background: var(--lining);
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 0 60%);
+}
+[data-state="flying"] > .contact-flap,
+[data-state="flying"] > .contact-pocket,
+[data-state="gone"] > .contact-flap,
+[data-state="gone"] > .contact-pocket {
+  translate: 0 480px;
+}
 .contact-letter {
+  position: relative;
+  z-index: 1;
   display: grid;
   gap: 22px;
   padding: clamp(22px, 3.2vw, 46px);
@@ -121,11 +157,242 @@
 .contact-letter .button {
   --button-ink: var(--sheet);
 }
-.contact-plane {
-  justify-self: center;
-  width: clamp(130px, 17vw, 230px);
+/* The robot reads along */
+.contact-robot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 22px;
+  transition: opacity 0.3s, transform 0.5s;
+}
+.contact-robot[data-away] {
+  opacity: 0;
+  transform: translateY(-60px);
+}
+.contact-robot > div {
+  flex: none;
+  width: clamp(84px, 13vw, 190px);
+  animation: contact-hop 0.6s ease-out;
+}
+.contact-robot img {
+  width: 100%;
+  height: auto;
+}
+.contact-robot p {
+  position: relative;
+  max-width: 15em;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: clamp(16px, 1.3vw, 19px);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  animation: contact-says 0.4s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.contact-robot p::before {
+  content: "";
+  position: absolute;
+  left: -11px;
+  top: 50%;
+  margin-top: -9px;
+  border: 9px solid transparent;
+  border-left: 0;
+  border-right: 12px solid var(--ink);
+}
+@keyframes contact-hop {
+  40% {
+    transform: translateY(-20px) rotate(-6deg);
+  }
+}
+@keyframes contact-says {
+  from {
+    opacity: 0;
+    transform: scale(0.7) translateX(-20px);
+  }
+}
+
+/* Sending: 0.4s the letter slides in, 1s the flap closes, 1.35s the seal, 1.6s the robot comes, 2.5s they fly */
+.post {
+  position: relative;
+  z-index: 3;
+  place-self: center;
+  width: min(400px, 74vw);
+  aspect-ratio: 1.5;
   pointer-events: none;
+  animation: post-rise 0.5s cubic-bezier(0.2, 1.2, 0.4, 1) backwards, post-go 1.2s cubic-bezier(0.6, 0, 0.9, 0.6) 2.5s forwards;
+}
+.post-envelope {
+  position: absolute;
+  inset: 0;
+  perspective: 900px;
+  animation: post-thud 0.35s ease-out 1.5s;
+}
+.post-back,
+.post-pocket,
+.post-flap,
+.post-letter {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+}
+.post-back {
+  background: #7a1068;
+}
+.post-letter {
+  inset: 6% 6% 12%;
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  gap: 13px;
+  padding: 8%;
+  border-radius: 6px;
+  background: #fff;
+  animation: post-in 0.6s cubic-bezier(0.5, 0, 0.3, 1) 0.4s backwards;
+}
+.post-letter i {
+  height: 9px;
+  border-radius: 5px;
+  background: #e3cbe0;
+}
+.post-letter i:last-child {
+  width: 60%;
+}
+.post-pocket {
   z-index: 2;
+  background: linear-gradient(#ff8cea, #f35bd8);
+  clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+}
+.post-flap {
+  bottom: 38%;
+  z-index: 3;
+  background: linear-gradient(#ffa5ef, #ff7fe6);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: 50% 0;
+  animation: post-close 0.4s ease-in 1s backwards;
+}
+.post-seal {
+  --logo-d: #000;
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 58%;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: -36px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  box-shadow: inset 0 0 0 5px #01508c55, 0 4px 0 #01508c;
+  animation: post-stamp 0.2s ease-in 1.35s backwards;
+}
+.post-robot {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 86%;
+  width: 46%;
+  height: auto;
+  margin-left: -23%;
+  animation: post-robot 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.1) 1.65s backwards;
+}
+.post-trail {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 70%;
+  height: 90svh;
+  background: linear-gradient(#fff, #38dcffaa 20%, #0000);
+  clip-path: polygon(0 0, 100% 0, 58% 100%, 42% 100%);
+  opacity: 0;
+  animation: post-trail 0.9s ease-in 2.8s forwards;
+}
+.post-confetti {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 58%;
+  width: 17px;
+  height: 17px;
+  margin: -8px;
+  background: var(--tone);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  opacity: 0;
+  animation: post-confetti 1.2s cubic-bezier(0.1, 0.7, 0.3, 1) 1.5s;
+}
+@keyframes post-rise {
+  from {
+    transform: translateY(70svh) rotate(-12deg);
+  }
+}
+@keyframes post-in {
+  from {
+    transform: translateY(-150%) scale(1.15);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes post-close {
+  from {
+    z-index: 0;
+    transform: rotateX(180deg);
+  }
+  50% {
+    z-index: 0;
+  }
+  51% {
+    z-index: 3;
+  }
+}
+@keyframes post-stamp {
+  from {
+    transform: scale(3.4) rotate(-40deg);
+    opacity: 0;
+  }
+}
+@keyframes post-thud {
+  30% {
+    transform: scale(1.07, 0.9);
+  }
+  65% {
+    transform: scale(0.97, 1.04);
+  }
+}
+@keyframes post-robot {
+  from {
+    transform: translate(70vw, -50svh) rotate(35deg);
+  }
+}
+@keyframes post-go {
+  22% {
+    transform: translate(-3%, 16%) rotate(-7deg) scale(0.96, 0.9);
+  }
+  to {
+    transform: translate(18vw, -150svh) rotate(12deg) scale(0.6, 0.75);
+  }
+}
+@keyframes post-trail {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes post-confetti {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--x), calc(var(--y) + 130px)) rotate(var(--turn));
+    opacity: 0;
+  }
 }
 .contact-gone h3 {
   font-size: clamp(30px, 4vw, 60px);

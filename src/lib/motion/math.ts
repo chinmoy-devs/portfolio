@@ -13,3 +13,6 @@ export const ease = {
 /** Progress of `s` through [a, b], clamped and eased. */
 export const seg = (s: number, a: number, b: number, e: (t: number) => number = ease.soft) =>
   e(clamp((s - a) / (b - a)));
+
+/** Moves `v` towards `goal`, equally fast at every frame rate. */
+export const chase = (v: number, goal: number, speed: number, dt: number) => goal + (v - goal) * Math.exp(-speed * dt);

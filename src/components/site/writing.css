@@ -1,76 +1,377 @@
-.writing {
-  padding: clamp(60px, 10svh, 120px) clamp(16px, 5vw, 90px) clamp(80px, 14svh, 160px);
-}
-.writing-head {
-  max-width: 1300px;
-  margin: 0 auto clamp(30px, 6svh, 70px);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 22px;
-}
-.writing-pile {
-  max-width: 1300px;
-  margin: 0 auto;
-}
-.writing-pile > li {
+.writing-stage {
   position: sticky;
-  top: calc(max(80px, 12svh) + var(--i) * 16px);
-  padding-bottom: 12svh;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 100svh;
+  padding: 80px 20px max(16px, 2.4svh);
+  overflow: hidden;
 }
-.writing-pile > li:last-child {
-  padding-bottom: 0;
-}
-.writing-sheet {
+.book {
+  --w: min(43vw, 78svh, 620px);
+  --h: min(100svh - 234px, 640px);
   position: relative;
-  display: grid;
-  grid-template-rows: 0.8fr 1fr;
-  height: min(70svh, 600px);
-  min-height: 480px;
-  border-radius: 26px;
+  margin-top: 62px;
+  perspective: 2200px;
+}
+.book-body {
+  position: relative;
+  width: calc(var(--w) * 2);
+  height: var(--h);
+  transform-style: preserve-3d;
+  /* Closed, only the right half is there: it stands in the middle. It leans back while a page turns */
+  transform: translate(calc((1 - var(--open)) * -25%), calc(var(--enter) * 30svh))
+    rotateX(calc(var(--lift) * 16deg + var(--enter) * 55deg)) rotateZ(calc(var(--lift) * -1.6deg - var(--enter) * 14deg))
+    scale(calc(1 - var(--lift) * 0.07));
+}
+.book-page,
+.book-half,
+.book-leaf,
+.book-shadow {
+  position: absolute;
+  width: var(--w);
+  height: var(--h);
+}
+.book-two,
+.book-leaf {
+  left: var(--w);
+}
+/* The boards, and the edges of the pages on them */
+.book-half {
+  border-radius: 12px;
+  background: var(--blue);
+  box-shadow: 0 0 0 9px var(--blue), 0 0 0 11px #015b9e;
+}
+.book-half::before {
+  content: "";
+  position: absolute;
+  inset: 3px 0 -5px;
+  border-radius: 6px;
+  background: repeating-linear-gradient(90deg, #fff 0 1px, #b9c4d2 1px 2px);
+}
+.book-half.book-one {
+  border-radius: 12px 0 0 12px;
+}
+.book-half.book-two {
+  border-radius: 0 12px 12px 0;
+}
+.book-one::before {
+  right: 0;
+  left: calc(-1px - var(--read) * 5px);
+}
+.book-two::before {
+  right: calc(-6px + var(--read) * 5px);
+}
+.book-page {
   overflow: hidden;
   background: var(--sheet);
   color: var(--sheet-ink);
-  transform-origin: 50% 0;
 }
-.writing-pile > li:nth-child(4n + 1) { --sheet: #38dcff; --sheet-ink: #04202b; }
-.writing-pile > li:nth-child(4n + 2) { --sheet: #7d1f36; --sheet-ink: #ffe3e8; }
-.writing-pile > li:nth-child(4n + 3) { --sheet: #ded6ff; --sheet-ink: #1b1140; }
-.writing-pile > li:nth-child(4n + 4) { --sheet: #f56be6; --sheet-ink: #2c0329; }
-.writing-photo {
+.book-page.book-one {
+  border-radius: 8px 0 0 8px;
+}
+.book-page.book-two {
+  border-radius: 0 8px 8px 0;
+}
+.book-tone-0 { --sheet: #38dcff; --sheet-ink: #04202b; }
+.book-tone-1 { --sheet: #7d1f36; --sheet-ink: #ffe3e8; }
+.book-tone-2 { --sheet: #ded6ff; --sheet-ink: #1b1140; }
+.book-tone-3 { --sheet: #f56be6; --sheet-ink: #2c0329; }
+.book-blue { --sheet: var(--blue); --sheet-ink: #fff; }
+/* The fold in the middle */
+.book-page::after,
+.book-face > div::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, #0006, #0000 9%);
+}
+.book-page.book-one::after,
+.book-back > div::after {
+  background: linear-gradient(270deg, #0006, #0000 9%);
+}
+.book-front,
+.book-page.book-front {
+  inset: -9px auto auto var(--w);
+  width: calc(var(--w) + 9px);
+  height: calc(var(--h) + 18px);
+  border-radius: 0 16px 16px 0;
+}
+.book-cover {
   position: relative;
-}
-.writing-text {
   display: flex;
   flex-direction: column;
-  padding: clamp(20px, 3.4vw, 54px);
+  justify-content: space-between;
+  height: 100%;
+  padding: 9%;
+  background:
+    linear-gradient(90deg, #0004 0 2px, #0000 2px) 5% 0 / 100% 100% no-repeat,
+    conic-gradient(from 60deg at 118% 50%, #0000 0 180deg, #ffffff24 0 240deg, #0000 0),
+    conic-gradient(from 60deg at 142% 50%, #0000 0 180deg, #ffffff24 0 240deg, #0000 0);
 }
-.writing-text p {
-  font-size: clamp(15px, 1.3vw, 19px);
-  line-height: 1.5;
+.book-cover svg {
+  --logo-d: #000;
 }
-.writing-text .writing-meta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.book-cover p {
+  font-size: calc(var(--w) * 0.33);
+}
+.book-cover span {
+  font-size: 19px;
   font-weight: 700;
 }
-.writing-text h3 {
-  margin: 12px 0;
-  font-size: clamp(23px, 3.1vw, 50px);
-  line-height: 1.04;
+.book-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: clamp(20px, 3vw, 46px);
 }
-.writing-text .writing-date {
+.book-text p {
+  font-size: clamp(16px, 1.25vw, 18px);
+  line-height: 1.5;
+}
+.book-text .book-topic,
+.book-text .book-date {
+  font-weight: 700;
+}
+.book-text h3,
+.book-text .book-title {
+  margin: 14px 0;
+  font-size: clamp(23px, calc(var(--w) * 0.07), 44px);
+  line-height: 1.06;
+}
+.book-text .book-excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+.book-text .book-date {
   margin-top: auto;
-  padding-top: 12px;
-  font-weight: 650;
+  padding-top: 10px;
 }
-@media (min-width: 900px) {
-  .writing-sheet {
-    grid-template: 100% / 1.15fr 1fr;
+/* What a page in the air does to the ones below */
+.book-shadow {
+  left: 0;
+  width: calc(var(--w) * 2);
+  background: linear-gradient(90deg, #0000 8%, #000 50%, #0000 92%);
+  /* Not before both halves are there */
+  opacity: calc(var(--lift) * clamp(0, (var(--open) - 0.99) * 100, 1) * 0.34);
+  pointer-events: none;
+  transform: translateZ(0.5px);
+}
+
+/* The page in the air. Every strip hangs on the one before it */
+.book-leaves,
+.book-leaf,
+.book-strip {
+  transform-style: preserve-3d;
+}
+.book-leaf {
+  visibility: hidden;
+  transform: translateZ(1px);
+}
+.book-strip {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 50%;
+}
+.book-leaf > .book-strip {
+  left: 0;
+  width: calc(100% / var(--count));
+}
+.book-face {
+  position: absolute;
+  inset: 0 -0.6px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  background: var(--sheet);
+  color: var(--sheet-ink);
+}
+.book-back {
+  transform: rotateY(180deg);
+}
+.book-face > div {
+  position: absolute;
+  top: 0;
+  left: calc(var(--cut) * var(--w) / var(--count) * -1 + 0.6px);
+  width: var(--w);
+  height: var(--h);
+}
+.book-face > i {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+}
+.book-board .book-face {
+  inset: -9px -9px -9px 0;
+  background: var(--blue);
+  border-radius: 0 16px 16px 0;
+}
+.book-board .book-face > div {
+  left: 0;
+  width: calc(var(--w) + 9px);
+  height: calc(var(--h) + 18px);
+}
+.book-board .book-back {
+  border-radius: 16px 0 0 16px;
+}
+.book-board .book-back > div {
+  inset: 9px 0 auto 9px;
+  width: var(--w);
+  height: var(--h);
+}
+
+/* A robot reads along from behind the book */
+.book-reader {
+  position: absolute;
+  right: 50%;
+  bottom: calc(100% + 9px);
+  width: 96px;
+  height: 56px;
+  margin-right: -48px;
+  overflow: hidden;
+  /* It ducks while the cover opens, for there is no upper edge to look over yet */
+  opacity: calc(1 - var(--enter) * 2 - var(--lift) * (1 - clamp(0, (var(--open) - 0.99) * 100, 1)) * 6);
+  transform: translateX(calc((0.5 - var(--read)) * var(--w) * 0.7)) translateY(calc(var(--lift) * 26px + (1 - var(--open)) * var(--drop, 0px)));
+}
+.book-reader img {
+  width: 100%;
+  height: auto;
+}
+.writing-turn {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.writing-turn .icon-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Upright: a pad of paper, the picture above the fold and the text below it */
+@media (max-aspect-ratio: 1/1) {
+  .book {
+    --w: min(86vw, 58svh);
+    --h: calc((100svh - 240px) / 2);
+    --drop: calc(var(--h) / 2);
   }
-  .writing-text {
-    order: -1;
+  .book-body {
+    width: var(--w);
+    height: calc(var(--h) * 2);
+    transform: translateY(calc((1 - var(--open)) * -25% + var(--enter) * 20svh)) rotateX(calc(var(--lift) * 9deg + var(--enter) * 50deg))
+      scale(calc(1 - var(--lift) * 0.08));
+  }
+  .book-two,
+  .book-leaf {
+    left: 0;
+    top: var(--h);
+  }
+  .book-half.book-one {
+    border-radius: 12px 12px 0 0;
+  }
+  .book-half.book-two {
+    border-radius: 0 0 12px 12px;
+  }
+  .book-page.book-one {
+    border-radius: 8px 8px 0 0;
+  }
+  .book-page.book-two {
+    border-radius: 0 0 8px 8px;
+  }
+  .book-page::after,
+  .book-face > div::after {
+    background: linear-gradient(#0005, #0000 9%);
+  }
+  .book-page.book-one::after,
+  .book-back > div::after {
+    background: linear-gradient(0deg, #0005, #0000 9%);
+  }
+  .book-front,
+  .book-page.book-front {
+    inset: var(--h) auto auto -9px;
+    width: calc(var(--w) + 18px);
+    height: calc(var(--h) + 9px);
+    border-radius: 0 0 16px 16px;
+  }
+  .book-cover p {
+    font-size: calc(var(--h) * 0.4);
+  }
+  .book-shadow {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(#0000 8%, #000 50%, #0000 92%);
+  }
+  .book-strip {
+    left: 0;
+    top: 100%;
+    transform-origin: 50% 0;
+  }
+  .book-leaf > .book-strip {
+    top: 0;
+    width: 100%;
+    height: calc(100% / var(--count));
+  }
+  .book-face {
+    inset: -0.6px 0;
+  }
+  .book-back {
+    transform: rotateX(180deg);
+  }
+  .book-face > div {
+    left: 0;
+    top: calc(var(--cut) * var(--h) / var(--count) * -1 + 0.6px);
+  }
+  .book-board .book-face {
+    inset: 0 -9px -9px;
+    border-radius: 0 0 16px 16px;
+  }
+  .book-board .book-face > div {
+    top: 0;
+    width: calc(var(--w) + 18px);
+    height: calc(var(--h) + 9px);
+  }
+  .book-board .book-back {
+    border-radius: 16px 16px 0 0;
+  }
+  .book-board .book-back > div {
+    inset: 9px auto auto 9px;
+    width: var(--w);
+    height: var(--h);
+  }
+  .book-text .book-excerpt {
+    -webkit-line-clamp: 3;
+  }
+  .book-text h3,
+  .book-text .book-title {
+    margin: 8px 0;
+    font-size: clamp(21px, 5.6vw, 38px);
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 740px) {
+  .book-text .book-excerpt {
+    -webkit-line-clamp: 2;
+  }
+  .book-text {
+    padding: 16px 20px;
+  }
+}
+/* Room for the chat button */
+@media (max-width: 700px) {
+  .writing-turn {
+    align-self: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .writing {
+    height: auto !important;
   }
 }

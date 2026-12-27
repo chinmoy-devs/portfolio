@@ -1,0 +1,135 @@
+.cable {
+  height: 640svh;
+}
+/* Dark in both themes: the hero ends dark, and the cable glows */
+.cable-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 560px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 max(20px, calc(50vw - 700px)) max(12px, 2svh);
+  overflow: hidden;
+  background: linear-gradient(var(--space), transparent 24% 78%, var(--space)), radial-gradient(90% 80% at 38% 34%, #0b2144, #051328 60%, #030b19);
+  color: #fff;
+}
+/* The light of the chapter on the desk */
+.cable-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 50% at 50% 40%, var(--tone), transparent);
+  opacity: 0.13;
+}
+/* Grows out of the plug */
+.cable-wave {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 53%, rgb(190 232 255 / calc(var(--spark) * 0.9)), transparent 34svh), var(--blue);
+  clip-path: circle(calc(var(--wave) * 130vmax) at 50% 53%);
+}
+.cable-desk,
+.cable-desk canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cable-desk canvas {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.cable-desk canvas[data-ready] {
+  opacity: 1;
+}
+/* All chapters share one cell */
+.cable-text {
+  position: relative;
+  display: grid;
+  align-items: end;
+}
+.cable-text article {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  transition: visibility 0s 0.4s;
+}
+.cable-text [data-on] {
+  visibility: visible;
+  transition-delay: 0s;
+}
+.cable-text h2 {
+  font-size: clamp(38px, 5.8vw, 96px);
+  padding-bottom: 0.1em;
+}
+.cable-text p {
+  max-width: 34em;
+  font-size: clamp(16px, 1.35vw, 21px);
+  line-height: 1.45;
+}
+.cable-text .cable-sub {
+  margin-bottom: 4px;
+  font-weight: 750;
+  color: var(--tone);
+}
+.cable-text .button {
+  --button: #fff;
+  --button-ink: #000;
+  margin-top: 16px;
+}
+.cable-text article > * {
+  opacity: 0;
+  transform: translateY(36px);
+  transition: 0.35s ease-in;
+  transition-property: opacity, transform;
+}
+.cable-text [data-gone] > * {
+  transform: translateY(-28px);
+}
+.cable-text [data-on] > * {
+  opacity: 1;
+  transform: none;
+  transition: 0.8s 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-property: opacity, transform;
+}
+.cable-text [data-on] > :nth-child(2) {
+  transition-delay: 0.3s;
+}
+.cable-text [data-on] > :nth-child(3) {
+  transition-delay: 0.38s;
+}
+.cable-dots {
+  position: relative;
+  display: flex;
+  margin: 6px 0 0 -14px;
+}
+.cable-dots button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+.cable-dots button::before {
+  content: "";
+  border: solid transparent;
+  border-width: 0 8px 14px;
+  border-bottom-color: currentColor;
+  opacity: 0.35;
+  transition: 0.4s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.cable-dots button[aria-pressed="true"]::before {
+  border-bottom-color: var(--tone);
+  opacity: 1;
+  scale: 1.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cable {
+    height: 100svh;
+  }
+  .cable-text article > * {
+    transition: none !important;
+    transform: none !important;
+  }
+}

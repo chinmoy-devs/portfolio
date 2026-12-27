@@ -1,91 +1,208 @@
 .footer {
+  height: 190svh;
   background: var(--blue);
   color: #fff;
-  padding-top: clamp(56px, 9svh, 100px);
-  overflow: clip;
+}
+.footer-stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100svh;
+  padding: 84px clamp(12px, 4vw, 70px) max(26px, 4svh);
+  overflow: hidden;
+  perspective: 1600px;
 }
 .footer-top {
-  display: grid;
-  gap: 34px;
-  padding: 0 clamp(20px, 5vw, 90px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
 }
 .footer-role {
   max-width: 11em;
-  font-size: clamp(27px, 3.4vw, 54px);
+  padding: 0 0 22px 6px;
+  font-size: clamp(26px, 3vw, 46px);
 }
 .footer-role small {
   display: block;
-  margin-top: 16px;
-  font-size: 18px;
+  margin-top: 10px;
+  font-size: 17px;
   font-stretch: normal;
   font-weight: 600;
   letter-spacing: 0;
 }
-.footer nav,
-.footer-social {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-.footer nav a,
-.footer-social a {
-  padding: 9px 0;
-  font-size: 19px;
-  font-weight: 700;
-}
-.footer nav a:hover,
-.footer-social a:hover {
-  text-decoration: underline;
-  text-underline-offset: 6px;
-}
-.footer-copy {
-  --logo-d: #000;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 600;
-  padding: 34px clamp(20px, 5vw, 90px) 0;
-  font-size: 16px;
-}
-.footer-name {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  margin-top: clamp(80px, 13vw, 190px);
-  font-size: 29vw;
-  font-weight: 900;
-  font-stretch: 62%;
-  letter-spacing: -0.02em;
-  line-height: 0.72;
-  user-select: none;
-}
-.footer-name > span {
-  position: relative;
-  padding-top: 0.03em;
-  clip-path: inset(0 -20%);
-}
-.footer-name b {
-  display: block;
-  font-weight: inherit;
-}
 .footer-robot {
-  position: absolute;
-  right: 12%;
-  bottom: 88%;
-  width: clamp(90px, 15vw, 220px);
-  overflow: hidden;
+  width: clamp(100px, 20svh, 180px);
+  margin: 0 5% -10px;
+  transform: translateY(calc(var(--lean) * 110%));
+}
+.footer-robot > div {
+  animation: footer-hop 0.5s ease-out;
 }
 .footer-robot img {
   width: 100%;
   height: auto;
 }
-@media (min-width: 640px) {
-  .footer-top {
-    grid-template-columns: 2fr 1fr 1fr;
+@keyframes footer-hop {
+  40% {
+    transform: translateY(-26px) rotate(7deg);
   }
-  .footer-name {
-    font-size: 16.2vw;
-    font-stretch: 125%;
-    letter-spacing: -0.045em;
+}
+
+.board {
+  --gap: clamp(6px, 0.8vw, 12px);
+  /* How high a key stands */
+  --rise: clamp(7px, 1.4svh, 13px);
+  position: relative;
+  display: grid;
+  gap: calc(var(--gap) + var(--rise)) var(--gap);
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(12px, 1.5vw, 22px);
+  padding-bottom: calc(clamp(12px, 1.5vw, 22px) + var(--rise));
+  border-radius: 26px;
+  background: #060a12;
+  box-shadow: 0 14px 0 #01365f;
+  transform-origin: 50% 100%;
+  transform: rotateX(calc(var(--lean) * 62deg)) translateY(calc(var(--lean) * 30%));
+  touch-action: manipulation;
+}
+/* Light between the keys. A pressed key sends a wave of it */
+.board-light {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: radial-gradient(60% 90% at 50% 45%, #028bef88, #0000);
+}
+.board-light i {
+  position: absolute;
+  width: 2600px;
+  height: 2600px;
+  margin: -1300px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #0000 62%, #6fd0ff 82%, #fff 90%, #0000);
+  animation: board-wave 1.1s ease-out forwards;
+}
+@keyframes board-wave {
+  from {
+    transform: scale(0);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+.board-row {
+  position: relative;
+  display: flex;
+  gap: calc(var(--gap) + var(--rise)) var(--gap);
+}
+.key {
+  --cap: #1a2434;
+  --side: #0b111b;
+  --ink-key: #fff;
+  flex: 1 1 0;
+  display: flex;
+}
+.key > * {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  height: clamp(48px, 8.6svh, 74px);
+  border-radius: 12px;
+  background: var(--cap);
+  color: var(--ink-key);
+  font-size: clamp(15px, 1.35vw, 19px);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: inset 0 2px 0 #ffffff30, 0 calc(var(--rise) * (1 - var(--press))) 0 var(--side);
+  transform: translateY(calc(var(--rise) * var(--press)));
+  transition: transform 0.12s, box-shadow 0.12s, background 0.2s;
+}
+.key > :active,
+.key > [data-down] {
+  --press: 0.9 !important;
+}
+.key-blue {
+  --cap: var(--blue);
+  --side: #01508c;
+}
+.key-top {
+  --cap: #fff;
+  --side: #8ea6bd;
+  --ink-key: #000;
+  flex: 0.7 1 0;
+}
+.key-space {
+  flex: 3.2 1 0;
+}
+.key-space > * {
+  cursor: default;
+}
+.board-name .key {
+  --cap: #fff;
+  --side: #9db4ca;
+  --ink-key: #000;
+}
+.board-name .key > * {
+  height: min(24svh, 13vw);
+  border-radius: 18px;
+  font-size: min(17svh, 9.4vw);
+  font-weight: 900;
+  font-stretch: 118%;
+  line-height: 1;
+}
+@media (hover: hover) {
+  .key > :hover {
+    background: color-mix(in srgb, var(--cap) 84%, #6fd0ff);
+  }
+}
+@media (max-width: 700px) {
+  .board-pages {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .board-last {
+    flex-wrap: wrap;
+  }
+  .board-last .key-blue {
+    flex-basis: 24%;
+  }
+  .key-top {
+    flex-basis: 13%;
+  }
+  .key-space {
+    flex-basis: 60%;
+  }
+  .board-name .key > * {
+    height: 21vw;
+    border-radius: 11px;
+    font-size: 10.6vw;
+    font-stretch: 90%;
+  }
+  .footer-robot {
+    margin-right: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer {
+    height: auto;
+  }
+  .footer-stage {
+    position: relative;
   }
 }

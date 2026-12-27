@@ -28,7 +28,7 @@ export const PROFILE = {
   cv: null as string | null,
 };
 
-/** The particles have a shape for each of these, in this order: see swarm.worker.ts. */
+/** The cable has a drawing for each of these, in this order: see cableShapes.ts. */
 export const SERVICES = [
   {
     title: 'Frontend Engineering',
