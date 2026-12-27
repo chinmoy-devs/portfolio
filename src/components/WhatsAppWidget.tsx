@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaWhatsapp } from "react-icons/fa";
 import { X, Send } from "lucide-react";
@@ -27,6 +28,10 @@ export default function WhatsAppWidget() {
     }
     return () => clearTimeout(timer);
   }, [isWidgetVisible]);
+
+  // It would cover the buttons of the admin panel
+  const pathname = usePathname();
+  if (pathname.startsWith("/admin")) return null;
 
   const handleSend = () => {
     if (message.trim()) {

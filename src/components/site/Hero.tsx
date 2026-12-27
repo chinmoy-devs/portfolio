@@ -134,12 +134,12 @@ export function Hero() {
           </svg>
           <div className="hero-me">
             <Image
-              src="/hero-image/chinmoy-blue.webp"
+              src="/hero-image/chinmoy-hoodie.webp"
               alt="Portrait of Chinmoy Datta"
-              width={660}
-              height={848}
+              width={1100}
+              height={1065}
               preload
-              sizes="(max-width: 767px) 60vw, 50vw"
+              sizes="(max-width: 767px) 50vw, 43vw"
             />
           </div>
         </div>

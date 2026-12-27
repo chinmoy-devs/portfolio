@@ -4,12 +4,23 @@ import './globals.css';
 import { SmoothScroll } from '@/components/motion/SmoothScroll';
 import WhatsAppWidget from '@/components/WhatsAppWidget';
 import { PROFILE } from '@/data/profile';
+import { SITE_URL } from '@/lib/site';
 
 const archivo = Archivo({ variable: '--font-archivo', subsets: ['latin'], axes: ['wdth'] });
 
+const TITLE = `${PROFILE.name} • ${PROFILE.role}`;
+const DESCRIPTION = `I build 3D websites that move as you scroll. ${PROFILE.promise} Made with ${PROFILE.stack}.`;
+
 export const metadata: Metadata = {
-  title: `${PROFILE.name} • ${PROFILE.role}`,
-  description: `I build 3D websites that move as you scroll. ${PROFILE.promise} Made with ${PROFILE.stack}.`,
+  metadataBase: new URL(SITE_URL),
+  title: TITLE,
+  description: DESCRIPTION,
+  keywords: ['3D website developer', 'Next.js developer', 'React developer', 'full stack developer', 'Laravel developer', PROFILE.name],
+  authors: [{ name: PROFILE.name, url: SITE_URL }],
+  creator: PROFILE.name,
+  openGraph: { type: 'website', siteName: PROFILE.name, title: TITLE, description: DESCRIPTION, url: '/', locale: 'en_US', images: ['/share.webp'] },
+  twitter: { card: 'summary_large_image' },
+  alternates: { types: { 'application/rss+xml': '/blog/rss.xml' } },
 };
 
 /** Sets the saved theme before the first paint. Dark is the default. */

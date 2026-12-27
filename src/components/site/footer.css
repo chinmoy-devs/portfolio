@@ -13,6 +13,14 @@
   max-width: 11em;
   font-size: clamp(27px, 3.4vw, 54px);
 }
+.footer-role small {
+  display: block;
+  margin-top: 16px;
+  font-size: 18px;
+  font-stretch: normal;
+  font-weight: 600;
+  letter-spacing: 0;
+}
 .footer nav,
 .footer-social {
   display: flex;

@@ -103,14 +103,11 @@ body {
   background: color-mix(in srgb, currentColor 14%, transparent);
 }
 
-/* Marks sample content that a real entry still has to replace */
-.demo-mark {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 700;
-  border: 2px dashed currentColor;
+/* The link of a card covers the whole card; the card has to be positioned */
+.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
 @keyframes robot-float {

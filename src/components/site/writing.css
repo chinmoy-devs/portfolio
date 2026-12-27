@@ -23,6 +23,7 @@
   padding-bottom: 0;
 }
 .writing-sheet {
+  position: relative;
   display: grid;
   grid-template-rows: 0.8fr 1fr;
   height: min(70svh, 600px);

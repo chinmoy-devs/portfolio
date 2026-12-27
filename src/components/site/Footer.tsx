@@ -16,7 +16,7 @@ const PAGES = [
   ['Process', '/#process'],
   ['Projects', '/#projects'],
   ['Journey', '/#experience'],
-  ['Research & Blog', '/blog'],
+  ['Blog', '/blog'],
   ['Contact', '/#contact'],
 ];
 const SOCIALS = [
@@ -42,7 +42,10 @@ export function Footer() {
   return (
     <footer className="footer">
       <div className="footer-top">
-        <p className="footer-role display">{PROFILE.role}</p>
+        <p className="footer-role display">
+          {PROFILE.role}
+          <small>{PROFILE.city}, Bangladesh</small>
+        </p>
         <nav aria-label="Footer">
           {PAGES.map(([label, href]) => (
             <SiteLink key={href} href={href}>

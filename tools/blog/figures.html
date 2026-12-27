@@ -1,0 +1,202 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Archivo; src: url(/archivo.woff2); font-weight: 100 900; font-stretch: 62% 125%; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1600px; height: 1000px; overflow: hidden; font: 700 60px/1.12 Archivo; color: var(--ink); background: var(--back); }
+  #page { width: 1600px; height: 1000px; padding: 70px; display: flex; flex-direction: column; justify-content: center; gap: 50px; }
+  svg { fill: var(--ink); display: block; overflow: visible; font: 700 60px Archivo; }
+  .row { display: flex; gap: 40px; align-items: center; }
+  .card { border-radius: 34px; padding: 40px 48px; }
+  .big { font-size: 118px; font-weight: 850; font-stretch: 112%; letter-spacing: -0.03em; }
+  .mono { font-family: Consolas, monospace; font-weight: 700; }
+  .grid { display: grid; }
+  .bar { display: flex; align-items: center; height: 118px; border-radius: 24px; padding: 0 32px; white-space: nowrap; }
+</style>
+<body><div id="page"></div>
+<script>
+const page = document.getElementById('page');
+const colours = (back, ink = '#0b0b0b') => { document.body.style.cssText = `--back:${back};--ink:${ink}`; };
+const robot = async () => createImageBitmap(await (await fetch('/public/robots/blue-3.webp')).blob());
+const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+/** The robot on its dark ground, in a square. */
+const square = async (size) => {
+  const image = await robot();
+  const c = canvas(size, size), g = c.getContext('2d');
+  g.fillStyle = '#0b1c4d'; g.fillRect(0, 0, size, size);
+  g.imageSmoothingQuality = 'high';
+  const k = (size / Math.max(image.width, image.height)) * 0.98;
+  g.drawImage(image, (size - image.width * k) / 2, (size - image.height * k) / 2, image.width * k, image.height * k);
+  return c;
+};
+const phone = (x, h, gap, k = 1) => {
+  const top = 900 - h * k, w = 340, bad = gap < 0;
+  return `<rect x="${x}" y="${top}" width="${w}" height="${h * k}" rx="34" fill="#fff" stroke="#111" stroke-width="12"/>
+  <rect x="${x + 6}" y="${top + 6}" width="${w - 12}" height="${h * k * 0.42}" rx="28" fill="#028bef"/>
+  <rect x="${x + 28}" y="${bad ? 590 : top + h * k * 0.42 + 30}" width="${w - 56}" height="104" rx="16" fill="${bad ? '#ff2d3f' : '#111'}"/>
+  <text x="${x + w / 2}" y="${(bad ? 590 : top + h * k * 0.42 + 30) + 70}" fill="#fff" text-anchor="middle" font-size="50">headline</text>
+  <rect x="${x + 28}" y="${bad ? 660 : 800 - (h > 800 ? 20 : 0)}" width="${w - 56}" height="${bad ? 104 : 70}" rx="16" fill="#aab4c4" opacity=".93"/>
+  <text x="${x + w / 2}" y="${bad ? 730 : 851 - (h > 800 ? 20 : 0)}" text-anchor="middle" font-size="50">text</text>`;
+};
+
+const FIGURES = {
+  async 'pixels-as-numbers'() {
+    colours('#0a1a4f', '#fff');
+    const [cols, rows] = [14, 9];
+    const c = await square(64), g = c.getContext('2d');
+    // The left eye of the robot
+    const { data } = g.getImageData(19, 14, cols, rows);
+    const at = (i) => [data[i * 4], data[i * 4 + 1], data[i * 4 + 2]];
+    const cells = Array.from({ length: cols * rows }, (_, i) => at(i));
+    const grid = (inner) => `<div class="grid" style="grid-template-columns:repeat(${cols},1fr);width:1460px">${cells.map(inner).join('')}</div>`;
+    page.innerHTML = `<div style="display:grid;gap:34px">
+      <div class="grid" style="grid-template-columns:repeat(${cols},1fr);width:640px;margin:auto">${cells.map(([r, g2, b]) => `<i style="aspect-ratio:1;background:rgb(${r},${g2},${b})"></i>`).join('')}</div>
+      ${grid(([r, g2, b]) => `<b style="font-size:42px;height:46px;text-align:center;font-stretch:75%;color:rgb(${[r, g2, b].map((v) => Math.min(255, v + 90))})">${Math.round((r + g2 + b) / 3)}</b>`)}</div>`;
+  },
+  async 'image-patches'() {
+    colours('#ffd23e');
+    const n = 6, c = await square(n * 100);
+    const url = c.toDataURL();
+    const tile = (x, y, size) => `<i style="display:block;width:${size}px;height:${size}px;border-radius:10px;background:url(${url}) -${x * size}px -${y * size}px / ${size * n}px"></i>`;
+    const all = Array.from({ length: n * n }, (_, i) => [i % n, Math.floor(i / n)]);
+    page.innerHTML = `<div class="grid" style="grid-template-columns:repeat(${n},auto);gap:9px;margin:auto">${all.map(([x, y]) => tile(x, y, 92)).join('')}</div>
+      <div class="row" style="gap:12px;justify-content:center">${all.slice(13, 23).map(([x, y]) => tile(x, y, 122)).join('')}<span style="font-size:90px">…</span></div>`;
+  },
+  'next-word-loop'() {
+    colours('#241266', '#fff');
+    const steps = [['1', 'Text'], ['2', 'Pieces'], ['3', 'Numbers'], ['4', 'Layers'], ['5', 'Next piece']];
+    const spots = [[800, 150], [1240, 400], [1080, 790], [520, 790], [360, 400]];
+    page.innerHTML = `<svg viewBox="0 0 1600 1000" style="position:absolute;inset:0" width="1600" height="1000">
+      <circle cx="800" cy="500" r="352" fill="none" stroke="#7fd0ff" stroke-width="16" stroke-dasharray="4 34" stroke-linecap="round"/>
+      ${spots.map(([x, y], i) => `<rect x="${x - 215}" y="${y - 72}" width="430" height="144" rx="40" fill="${i === 4 ? '#ffc02e' : i ? '#4a7dff' : '#ff5da8'}"/><text x="${x}" y="${y + 23}" font-size="66" text-anchor="middle" fill="${i === 4 ? '#1d1200' : '#fff'}">${steps[i][1]}</text>`).join('')}
+      <text x="800" y="500" text-anchor="middle" font-size="62">again and</text><text x="800" y="572" text-anchor="middle" font-size="62">again</text>
+      ${[-41, 14, 90, 166, 221].map((deg) => { const a = (deg * Math.PI) / 180; return `<path d="M-30 -36 L40 0 L-30 36 z" fill="#7fd0ff" transform="translate(${800 + 352 * Math.cos(a)} ${500 + 352 * Math.sin(a)}) rotate(${deg + 90})"/>`; }).join('')}
+    </svg>`;
+  },
+  'two-ways-to-add'() {
+    colours('#c9f2e4');
+    const box = (x, y, w, h, fill, text, size = 66, ink = '#fff') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="38" fill="${fill}"/><text x="${x + w / 2}" y="${y + h / 2 + size * 0.35}" font-size="${size}" text-anchor="middle" fill="${ink}">${text}</text>`;
+    page.innerHTML = `<svg viewBox="0 0 1600 1000" style="position:absolute;inset:0" width="1600" height="1000">
+      <g fill="none" stroke="#0b0b0b" stroke-width="14" stroke-linecap="round"><path d="M390 500 C470 500 440 255 530 255"/><path d="M390 500 C470 500 440 745 530 745"/><path d="M1090 255 C1180 255 1150 500 1240 500"/><path d="M1090 745 C1180 745 1150 500 1240 500"/></g>
+      ${box(60, 400, 340, 200, '#0b0b0b', '36 + 59', 78)}
+      ${box(530, 140, 560, 230, '#6a3cff', '')}<text x="810" y="235" font-size="56" text-anchor="middle" fill="#fff">roughly how big?</text><text x="810" y="325" font-size="78" text-anchor="middle" fill="#fff">in the nineties</text>
+      ${box(530, 630, 560, 230, '#e6275f', '')}<text x="810" y="725" font-size="50" text-anchor="middle" fill="#fff">what is the last digit?</text><text x="810" y="825" font-size="88" text-anchor="middle" fill="#fff">6 + 9 → 5</text>
+      ${box(1240, 390, 300, 220, '#028bef', '95', 140)}</svg>`;
+  },
+  'server-next-to-person'() {
+    colours('#dfe9ff');
+    // 1 m is 470 pixels; the server is 0.356 m high and 0.482 m wide
+    const m = 470, ground = 910, h = 0.356 * m, w = 0.482 * m;
+    page.innerHTML = `<svg viewBox="0 0 1600 1000" style="position:absolute;inset:0" width="1600" height="1000">
+      <rect y="${ground}" width="1600" height="90" fill="#0b1c4d"/>
+      <g fill="#4a5bd8"><circle cx="300" cy="${ground - 1.6 * m}" r="${0.105 * m}"/><rect x="215" y="${ground - 1.46 * m}" width="170" height="${0.66 * m}" rx="60"/><rect x="226" y="${ground - 0.95 * m}" width="68" height="${0.95 * m}" rx="30"/><rect x="306" y="${ground - 0.95 * m}" width="68" height="${0.95 * m}" rx="30"/><rect x="164" y="${ground - 1.44 * m}" width="46" height="${0.62 * m}" rx="23"/><rect x="390" y="${ground - 1.44 * m}" width="46" height="${0.62 * m}" rx="23"/></g>
+      <rect x="520" y="${ground - h}" width="${w}" height="${h}" rx="10" fill="#151a26"/>
+      ${Array.from({ length: 8 }, (_, i) => `<rect x="${534 + i * 25.5}" y="${ground - h + 16}" width="19" height="${h - 60}" rx="4" fill="#33405e"/><circle cx="${543.5 + i * 25.5}" cy="${ground - 24}" r="6" fill="#38c6ff"/>`).join('')}
+      <text x="300" y="80" font-size="60" text-anchor="middle">1.70 m</text>
+      <text x="860" y="220" class="big" font-size="118" font-weight="850">130 kg</text>
+      <text x="860" y="380" font-size="118" font-weight="850">10.2 kW</text>
+      <text x="860" y="540" font-size="118" font-weight="850">8 GPUs</text>
+      <text x="860" y="690" font-size="64">640 GB GPU memory</text>
+      <text x="860" y="780" font-size="64">36 cm high</text></svg>`;
+  },
+  'message-journey'() {
+    colours('#04163f', '#fff');
+    const server = (x, y, on) => `<g transform="translate(${x} ${y})"><rect width="250" height="190" rx="22" fill="${on ? '#028bef' : '#1d3472'}"/>${[0, 1, 2].map((i) => `<rect x="24" y="${26 + i * 50}" width="140" height="28" rx="8" fill="#ffffff${on ? 'e6' : '40'}"/><circle cx="208" cy="${40 + i * 50}" r="11" fill="${on ? '#fff' : '#5b7ad0'}"/>`).join('')}</g>`;
+    page.innerHTML = `<svg viewBox="0 0 1600 1000" style="position:absolute;inset:0" width="1600" height="1000">
+      <rect x="110" y="250" width="290" height="500" rx="46" fill="#fff"/><rect x="132" y="290" width="246" height="420" rx="24" fill="#d9ecff"/>
+      <rect x="180" y="330" width="176" height="84" rx="24" fill="#028bef"/><rect x="154" y="440" width="176" height="150" rx="24" fill="#fff"/><g fill="#9db4d8"><rect x="176" y="468" width="130" height="16" rx="8"/><rect x="176" y="504" width="110" height="16" rx="8"/><rect x="176" y="540" width="70" height="16" rx="8"/></g>
+      <g fill="none" stroke-width="16" stroke-linecap="round"><path d="M450 400 C640 260 760 260 930 400" stroke="#ffc02e"/><path d="M930 610 C760 740 640 740 450 610" stroke="#5dffb0" stroke-dasharray="2 40"/></g>
+      <path d="M962 428 l-68 -14 l44 -50 z" fill="#ffc02e"/><path d="M418 584 l68 12 l-42 52 z" fill="#5dffb0"/>
+      <text x="690" y="236" text-anchor="middle" fill="#ffc02e">your message</text><text x="690" y="800" text-anchor="middle" fill="#5dffb0" font-size="54">the answer, bit by bit</text>
+      ${server(990, 190)}${server(1270, 190)}${server(990, 410, 1)}${server(1270, 410)}${server(990, 630)}${server(1270, 630)}
+      <text x="1255" y="910" text-anchor="middle" font-size="56">the same model in each</text></svg>`;
+  },
+  'guess-or-pass'() {
+    colours('#fff0ec');
+    const part = (value, colour, ink) => `<div style="width:${value}%;background:${colour};color:${ink};display:grid;place-items:center;font-size:${value > 5 ? 88 : 0}px;font-weight:850">${value}%</div>`;
+    const model = (name, [no, right, wrong]) => `<div><p style="margin-bottom:18px;font-size:62px">${name}</p><div style="display:flex;height:210px;border-radius:32px;overflow:hidden">${part(right, '#12a56a', '#fff')}${part(wrong, '#ff4a2e', '#fff')}${part(no, '#d3d7df', '#111')}</div></div>`;
+    page.innerHTML = `${model('gpt-5-thinking-mini', [52, 22, 26])}${model('o4-mini', [1, 24, 75])}
+      <div class="row" style="gap:64px;font-size:58px">${[['right', '#12a56a'], ['wrong', '#ff4a2e'], ['no answer', '#b9bfca']].map(([t, c]) => `<span class="row" style="gap:20px"><i style="width:54px;height:54px;border-radius:14px;background:${c}"></i>${t}</span>`).join('')}</div>`;
+  },
+  'strawberry-tokens'() {
+    colours('#ffe1ea');
+    const blocks = [['I', 40, '#ff3d6e'], ['ate', 28397, '#ff9d1c'], ['a', 261, '#12a56a'], ['strawberry', 101830, '#7a3cff'], ['.', 13, '#028bef']];
+    page.innerHTML = `<div style="display:flex;gap:18px">${blocks.map(([t, , c]) => `<div style="flex:${Math.max(3, t.length + 1)};display:grid;place-items:center;height:250px;border-radius:34px;background:${c};color:#fff;font-size:${t.length > 5 ? 96 : 100}px;font-weight:800">${t}</div>`).join('')}</div>
+      <div style="display:flex;gap:18px">${blocks.map(([t, n, c]) => `<div style="flex:${Math.max(3, t.length + 1)};text-align:center;color:${c};font-size:${n > 9999 && t.length < 5 ? 62 : 84}px;font-weight:850;font-stretch:${n > 9999 && t.length < 5 ? 80 : 100}%">${n}</div>`).join('')}</div>`;
+  },
+  'bangla-tokens'() {
+    colours('#e4f5d7');
+    const bar = (n, c) => `<div class="bar" style="width:${Math.max(150, n * 42)}px;background:${c};color:#fff;font-size:86px;font-weight:850">${n}</div>`;
+    const group = (title, en, bn) => `<div style="display:grid;gap:16px"><p>${title}</p>${[['English', en, '#0b0b0b'], ['বাংলা', bn, '#0a8f4e']].map(([l, n, c]) => `<div class="row" style="gap:0"><span style="width:290px;font-size:64px">${l}</span>${bar(n, c)}</div>`).join('')}</div>`;
+    page.innerHTML = group('Older list (GPT-4)', 5, 28).replace(/>28</, '>32<') + group('Newer list (GPT-4o)', 5, 8);
+    page.querySelectorAll('.bar').forEach((b) => (b.style.width = `${Number(b.textContent) * 36.5}px`, b.style.minWidth = '150px'));
+  },
+  'next-build-times'() {
+    colours('#0b0b0b', '#fff');
+    const bar = (label, s, c) => `<div><p style="margin-bottom:14px;font-size:62px">${label}</p><div class="bar" style="width:${s * 6.9}px;height:150px;background:${c};font-size:100px;font-weight:850;color:#fff">${s}<span style="font-size:60px;margin-left:16px">s</span></div></div>`;
+    page.innerHTML = `<p style="font-size:66px">Compiling from zero</p>${bar('16.4.6', 183, '#4c5566')}${bar('16.5.0', 44, '#028bef')}`;
+  },
+  'compiler-slots'() {
+    colours('#ece4ff');
+    const row = (what, when, c) => `<div style="display:flex;border-radius:32px;overflow:hidden;font-size:62px"><div style="width:560px;padding:38px 44px;background:${c};color:#fff">${what}</div><div style="flex:1;padding:38px 44px;background:#fff" >new when <span class="mono">${when}</span></div></div>`;
+    page.innerHTML = `<div style="display:grid;gap:26px">${row('total', 'items', '#7a3cff')}${row('heading', 'total', '#e6275f')}${row('list', 'items, onRemove', '#028bef')}${row('section', 'heading, list', '#0b0b0b')}</div>`;
+    page.querySelectorAll('.mono').forEach((m) => (m.style.fontSize = '54px'));
+  },
+  'react2shell-steps'() {
+    colours('#2a0710', '#fff');
+    const steps = [['1', 'A request arrives', '#4c5566'], ['2', 'React unpacks it', '#4c5566'], ['3', 'It reaches too far', '#c4213a'], ['4', 'Foreign code runs', '#ff2d3f']];
+    page.innerHTML = `<div style="display:grid;gap:26px">${steps.map(([n, t, c], i) => `<div style="display:flex;align-items:center;gap:40px;margin-left:${i * 90}px;width:1180px;padding:34px 44px;border-radius:34px;background:${c};font-size:76px"><b style="font-weight:850;opacity:.75">${n}</b>${t}</div>`).join('')}</div>`;
+  },
+  'three-phone-heights'() {
+    colours('#ffd23e');
+    page.innerHTML = `<svg viewBox="0 0 1600 1000" style="position:absolute;inset:0" width="1600" height="1000">
+      ${phone(150, 640, 1, 0.98)}${phone(630, 752, -1, 0.98)}${phone(1110, 844, 1, 0.98)}
+      ${[[320, 640], [800, 752], [1280, 844]].map(([x, h]) => `<text x="${x}" y="970" text-anchor="middle" font-size="58">${h} px</text>`).join('')}
+      <text x="800" y="118" text-anchor="middle" font-size="60" fill="#b3001b">overlap</text></svg>`;
+  },
+  'php-question-mark'() {
+    colours('#d9d4ff');
+    page.innerHTML = `<div class="mono" style="font-size:78px;padding:56px;border-radius:36px;background:#14122b;color:#fff;text-align:center;white-space:nowrap">str_replace(' ', '-', <span style="display:inline-block;padding:4px 34px;border-radius:20px;background:#ffc02e;color:#1d1200">?</span>)</div>
+      <div style="display:grid;gap:22px;font-size:66px">${[['Hello World', 'Hello-World'], ['My first post', 'My-first-post'], ['PHP is fun', 'PHP-is-fun']].map(([a, b]) => `<div class="row" style="justify-content:space-between;gap:20px"><span style="width:620px;padding:22px 36px;border-radius:24px;background:#ffc02e">${a}</span><span style="font-size:80px">→</span><span style="width:620px;padding:22px 36px;border-radius:24px;background:#6a5cff;color:#fff">${b}</span></div>`).join('')}</div>`;
+  },
+  'laravel-support-dates'() {
+    colours('#fff');
+    // From January 2025 to June 2028
+    const x = (year, month, day = 1) => 60 + ((year - 2025) * 12 + month - 1 + day / 30) * (1480 / 42);
+    const bar = (y, name, start, fixes, end, c) => `<text x="${x(...start)}" y="${y - 24}" font-size="58">${name}</text><rect x="${x(...start)}" y="${y}" width="${x(...end) - x(...start)}" height="150" rx="30" fill="${c}" opacity=".32"/><rect x="${x(...start)}" y="${y}" width="${x(...fixes) - x(...start)}" height="150" rx="30" fill="${c}"/>`;
+    const now = x(2026, 12, 27);
+    page.innerHTML = `<svg viewBox="0 0 1600 1000" style="position:absolute;inset:0" width="1600" height="1000">
+      ${[2025, 2026, 2027, 2028].map((y) => `<path d="M${x(y, 1, 0)} 130 V870" stroke="#d9dde5" stroke-width="5"/><text x="${x(y, 1, 0) + 14}" y="930" font-size="58" fill="#5d6675">${y}</text>`).join('')}
+      ${bar(270, 'Laravel 12', [2025, 2, 24], [2026, 8, 13], [2027, 2, 24], '#4c5566')}${bar(600, 'Laravel 13', [2026, 3, 17], [2027, 9, 30], [2028, 3, 17], '#ff2d20')}
+      <path d="M${now} 150 V870" stroke="#028bef" stroke-width="12"/><text x="${now}" y="120" text-anchor="middle" fill="#028bef" font-size="62">end of 2026</text>
+      <text x="${x(2025, 4)}" y="365" font-size="58" fill="#fff">bug fixes</text><text x="${x(2026, 4, 10)}" y="695" font-size="58" fill="#fff">bug fixes</text><text x="${x(2027, 3, 20)}" y="365" font-size="52" fill="#4c5566">ends 24 Feb 2027</text></svg>`;
+  },
+  '101-queries-or-2'() {
+    colours('#0aa794', '#fff');
+    const side = (x, n, label) => {
+      const lines = Array.from({ length: n }, (_, i) => { const y = n > 2 ? 210 + (i / (n - 1)) * 480 : [360, 540][i]; const bend = n > 2 ? Math.sin(i * 2.4) * 90 : 0; return `<path d="M${x + 190} ${y} C${x + 300} ${y + bend} ${x + 340} ${y - bend} ${x + 450} ${y}" stroke-width="${n > 2 ? 2.5 : 22}"/>`; });
+      return `<rect x="${x}" y="190" width="190" height="520" rx="26" fill="#fff"/>${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${x + 26}" y="${222 + i * 78}" width="138" height="42" rx="12" fill="${i ? '#cfe9e5' : '#028bef'}"/>`).join('')}
+      <g fill="none" stroke="#fff" stroke-linecap="round">${lines.join('')}</g>
+      ${[0, 1, 2].map((i) => `<rect x="${x + 450}" y="${190 + i * 178}" width="180" height="164" rx="38" fill="#ffc02e"/>`).join('')}
+      <text x="${x + 315}" y="860" text-anchor="middle" font-size="130" font-weight="850">${n}</text><text x="${x + 315}" y="935" text-anchor="middle" font-size="58">${label}</text>`;
+    };
+    page.innerHTML = `<svg viewBox="0 0 1600 1000" style="position:absolute;inset:0" width="1600" height="1000">${side(90, 101, 'queries')}${side(880, 2, 'with eager loading')}<text x="405" y="120" text-anchor="middle" font-size="62">100 orders</text><text x="1195" y="120" text-anchor="middle" font-size="62">100 orders</text></svg>`;
+  },
+};
+
+// The picture for shared links; it is cut to 1200 by 630
+FIGURES.share = async () => {
+  colours('#028bef', '#fff');
+  page.innerHTML = `<img src="/public/robots/blue-3.webp" style="position:absolute;right:20px;top:60px;width:880px">
+    <div style="position:relative;display:grid;gap:30px"><p style="font-size:66px">Chinmoy Datta</p><p style="font-size:150px;font-weight:850;font-stretch:115%;letter-spacing:-.035em;line-height:1">I build<br>websites<br>in 3D</p><p style="font-size:54px">Next.js, React, three.js</p></div>`;
+};
+window.names = Object.keys(FIGURES);
+window.draw = async (name) => {
+  page.innerHTML = '';
+  await FIGURES[name]();
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((image) => image.decode()));
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+};
+document.fonts.load('800 40px Archivo').then(() => (window.ready = true));
+</script>

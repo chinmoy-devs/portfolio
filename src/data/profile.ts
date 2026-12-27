@@ -1,3 +1,4 @@
+/** The same facts as on LinkedIn: change both together. */
 export const PROFILE = {
   name: 'Chinmoy Datta',
   role: 'Full Stack & 3D Web Developer',
@@ -6,6 +7,10 @@ export const PROFILE = {
   fields: ['fashion', 'food', 'gyms', 'cars'],
   promise: 'Design, code, payment and launch, all from one developer.',
   stack: 'Next.js, React, three.js and TypeScript',
+  fullName: 'Chinmoy Datta Priom',
+  company: 'Russkin Bright',
+  university: 'Leading University',
+  city: 'Sylhet',
   /** One sentence or two, cut where the film may pause. */
   introLines: [
     "Hi, I'm Chinmoy Datta.",
@@ -32,8 +37,8 @@ export const SERVICES = [
   },
   {
     title: 'Backend & Cloud APIs',
-    subtitle: 'Node.js, Python, PHP & SQL',
-    text: 'Designing robust, secure RESTful architectures, database schemas with PostgreSQL, MySQL & MongoDB, and scalable backend pipelines.',
+    subtitle: 'Laravel, Node.js & SQL',
+    text: 'Building secure APIs with Laravel and Node.js, and databases with PostgreSQL, MySQL and MongoDB that stay quick as they grow.',
     colour: '#f56be6',
   },
   {

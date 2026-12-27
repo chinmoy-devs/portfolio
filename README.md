@@ -20,6 +20,14 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Blog, database and admin panel
+
+- Articles are in Postgres. The tables are made on the first visit and filled once from `content/blog/*.md`. Without a database the site shows those files and has no admin panel.
+- Environment variables: `DATABASE_URL` (or `POSTGRES_URL`) and `ADMIN_PASSWORD`. Keep both out of the code.
+- `/admin` is the panel: write, publish, take offline and delete articles, and upload, delete or copy the link of pictures under Media.
+- On this computer, `npm run db` starts a small Postgres on port 5455 with its data in `.data`.
+- `node tools/blog/render.mjs <three folder> [names]` draws the pictures of the articles again.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

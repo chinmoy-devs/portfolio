@@ -41,7 +41,8 @@ export function Journey() {
       const { width, height } = el.getBoundingClientRect();
       // Offsets, not boxes: a stop that is scaled up must not move the line
       stops.current = [...el.querySelectorAll<HTMLElement>('.journey-stop')].map((stop) => {
-        const item = stop.offsetParent as HTMLElement;
+        const item = stop.offsetParent as HTMLElement | null;
+        if (!item) return [0, 0]; // the page is not shown
         return [item.offsetLeft + stop.offsetLeft + stop.offsetWidth / 2, item.offsetTop + stop.offsetTop + stop.offsetHeight / 2];
       });
       const [first, second = first] = stops.current;
@@ -100,24 +101,23 @@ export function Journey() {
                 viewport={{ once: true, amount: 0.3 }}
                 transition={{ duration: 0.9, ease: EASE_OUT }}
               >
-                <p className="journey-period">
-                  {item.period}
-                  {item.demo && <span className="demo-mark">Demo</span>}
-                </p>
+                <p className="journey-period">{item.period}</p>
                 <h3 className="display">{item.role}</h3>
                 <p className="journey-place">
                   {item.organization}, {item.location}
                 </p>
-                <p>{item.description}</p>
-                <details>
-                  <summary>Highlights and skills</summary>
-                  <ul>
-                    {item.highlights.map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </ul>
-                  <p>{item.skills.join(', ')}</p>
-                </details>
+                {item.description && <p>{item.description}</p>}
+                {item.highlights && (
+                  <details>
+                    <summary>Highlights and skills</summary>
+                    <ul>
+                      {item.highlights.map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                    {item.skills && <p>{item.skills.join(', ')}</p>}
+                  </details>
+                )}
               </motion.article>
             </li>
           ))}

@@ -42,3 +42,6 @@ next-env.d.ts
 
 # old design, kept locally
 /.backup/
+
+# local database (npm run db)
+/.data/

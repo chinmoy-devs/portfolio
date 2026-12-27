@@ -5,6 +5,7 @@ import { MotionValue, motion, useMotionValue, useTransform } from 'framer-motion
 import { Globe } from 'lucide-react';
 import type { IconType } from 'react-icons';
 import {
+  SiAlpinedotjs,
   SiExpress,
   SiFramer,
   SiGit,
@@ -14,12 +15,15 @@ import {
   SiMysql,
   SiNextdotjs,
   SiNodedotjs,
+  SiOpencv,
+  SiPandas,
   SiPhp,
   SiPostgresql,
   SiPostman,
   SiPython,
   SiReact,
   SiTailwindcss,
+  SiThreedotjs,
   SiTypescript,
   SiVercel,
 } from 'react-icons/si';
@@ -36,8 +40,10 @@ export const GROUPS: { title: string; skills: Skill[] }[] = [
     skills: [
       ['Next.js 16', SiNextdotjs],
       ['React 19', SiReact],
+      ['three.js', SiThreedotjs],
       ['TypeScript', SiTypescript],
       ['Tailwind CSS', SiTailwindcss],
+      ['Alpine.js', SiAlpinedotjs],
       ['Framer Motion', SiFramer],
       ['JavaScript (ES6+)', SiJavascript],
     ],
@@ -45,14 +51,16 @@ export const GROUPS: { title: string; skills: Skill[] }[] = [
   {
     title: 'Backend',
     skills: [
-      ['Python', SiPython],
-      ['PHP', SiPhp],
       ['Laravel', SiLaravel],
+      ['PHP', SiPhp],
       ['PostgreSQL', SiPostgresql],
       ['MySQL', SiMysql],
       ['Node.js', SiNodedotjs],
       ['Express.js', SiExpress],
       ['MongoDB', SiMongodb],
+      ['Python', SiPython],
+      ['Pandas', SiPandas],
+      ['OpenCV', SiOpencv],
       ['REST APIs', Globe],
     ],
   },

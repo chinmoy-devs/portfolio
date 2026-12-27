@@ -2,45 +2,36 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Search } from 'lucide-react';
-import { POSTS, POSTS_ARE_DEMO, Post } from '@/data/posts';
+import { Post, TOPICS, formatDate } from '@/data/posts';
 import { EASE_OUT } from '@/lib/motion/hooks';
 import { RiseText } from '@/components/motion/RiseText';
 import './blog.css';
 
-const TOPICS: { id: 'all' | Post['category']; label: string }[] = [
-  { id: 'all', label: 'All topics' },
-  { id: 'ai', label: 'AI & Deep Learning' },
-  { id: 'distributed', label: 'Distributed Systems' },
-  { id: 'frontend', label: 'Frontend & Web' },
-  { id: 'systems', label: 'Systems & Architecture' },
-];
+type Choice = 'all' | Post['topic'];
+const CHOICES = Object.entries({ all: 'All topics', ...TOPICS }) as [Choice, string][];
 
-export function BlogList() {
+export function BlogList({ posts: all }: { posts: Post[] }) {
   const [term, setTerm] = useState('');
-  const [topic, setTopic] = useState<(typeof TOPICS)[number]['id']>('all');
+  const [topic, setTopic] = useState<Choice>('all');
 
   const wanted = term.trim().toLowerCase();
-  const posts = POSTS.filter(
+  const posts = all.filter(
     (post) =>
-      (topic === 'all' || post.category === topic) &&
-      [post.title, post.excerpt, ...post.tags].some((text) => text.toLowerCase().includes(wanted))
+      (topic === 'all' || post.topic === topic) &&
+      [post.title, post.excerpt, ...post.keywords].some((text) => text.toLowerCase().includes(wanted))
   );
 
   return (
     <main className="blog">
       <header className="blog-head">
-        <RiseText as="h1" text="Research & blog" className="display blog-title" />
+        <RiseText as="h1" text="Blog" className="display blog-title" />
         <Image src="/robots/blue-3.webp" alt="" width={260} height={260} loading="eager" className="blog-robot" />
         <p>
-          Visual articles and technical deep dives exploring Generative AI, Distributed Consensus, and Next-Generation Web Architecture.
+          How AI works, in plain words, and what is new or broken in React, Next.js, PHP and Laravel. Every article lists its sources.
         </p>
-        {POSTS_ARE_DEMO && (
-          <p className="blog-note">
-            <span className="demo-mark">Demo</span> These are sample entries. The full articles are not written yet.
-          </p>
-        )}
       </header>
 
       <div className="blog-tools">
@@ -50,7 +41,7 @@ export function BlogList() {
           <input type="search" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Search by title or technology" />
         </label>
         <div className="blog-topics">
-          {TOPICS.map(({ id, label }) => (
+          {CHOICES.map(([id, label]) => (
             <button key={id} type="button" aria-pressed={id === topic} onClick={() => setTopic(id)}>
               {label}
             </button>
@@ -80,7 +71,7 @@ export function BlogList() {
         <AnimatePresence mode="popLayout" initial={false}>
           {posts.map((post) => (
             <motion.li
-              key={post.id}
+              key={post.slug}
               layout="position"
               initial={{ opacity: 0, scale: 0.92 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -89,13 +80,17 @@ export function BlogList() {
             >
               <article>
                 <div className="blog-photo">
-                  <Image src={post.imageUrl} alt="" fill sizes="(min-width: 1000px) 30vw, (min-width: 640px) 45vw, 92vw" className="object-cover" />
+                  <Image src={post.cover} alt="" fill sizes="(min-width: 1000px) 30vw, (min-width: 640px) 45vw, 92vw" className="object-cover" />
                 </div>
-                <p className="blog-topic">{post.categoryLabel}</p>
-                <h2>{post.title}</h2>
+                <p className="blog-topic">{TOPICS[post.topic]}</p>
+                <h2>
+                  <Link href={`/blog/${post.slug}`} className="card-link">
+                    {post.title}
+                  </Link>
+                </h2>
                 <p>{post.excerpt}</p>
                 <p className="blog-date">
-                  {post.date}, {post.readTime}
+                  {formatDate(post.published)}, {post.minutes} min read
                 </p>
               </article>
             </motion.li>

@@ -158,7 +158,7 @@
   /* The dark that "What I do" starts with */
   background: var(--space);
 }
-/* Cuts the portrait off at the base line, so he sinks behind it */
+/* Cuts the portrait off at the base line, so he sinks behind it. The size keeps all of him inside the triangle */
 .hero-me {
   position: absolute;
   inset: -20% 0 7.4%;
@@ -166,9 +166,9 @@
 }
 .hero-me img {
   position: absolute;
-  left: 29.62%;
+  left: 28.1%;
   bottom: 0;
-  width: 42.97%;
+  width: 42.9%;
   height: auto;
   max-width: none;
   translate: calc(var(--mx) * 5px) 0;

@@ -4,11 +4,12 @@ import { useSyncExternalStore } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Mail, Moon, Sun } from 'lucide-react';
 import { FaGithub, FaLinkedin, FaWhatsapp } from 'react-icons/fa';
-import { POSTS, POSTS_ARE_DEMO } from '@/data/posts';
+import { TOPICS } from '@/data/posts';
 import { PROFILE, SERVICES } from '@/data/profile';
 import { CATEGORIES, PROJECTS } from '@/data/projects';
 import { TIMELINE } from '@/data/timeline';
 import { toggleTheme } from '@/lib/motion/theme';
+import { useLatestPosts } from './LatestPosts';
 import { SiteLink } from './SiteLink';
 import { GROUPS } from './Skills';
 
@@ -49,7 +50,6 @@ const Out = ({ href, icon: Icon, line, children }: { href: string; icon: React.E
     {children}
   </a>
 );
-const Demo = () => <span className="demo-mark">Demo</span>;
 
 const Service = ({ index }: { index: number }) => (
   <>
@@ -169,22 +169,19 @@ export const THINGS: Record<string, Thing> = {
     Body: () => (
       <>
         <ul className="room-list">
-          {POSTS.slice(0, 3).map(({ id, title, categoryLabel, readTime }) => (
-            <li key={id}>
+          {useLatestPosts().slice(0, 3).map(({ slug, title, topic, minutes }) => (
+            <li key={slug}>
               <Rise className="room-post">
-                <b>{title}</b>
+                <SiteLink href={`/blog/${slug}`}>
+                  <b>{title}</b>
+                </SiteLink>
                 <span>
-                  {categoryLabel}, {readTime}
+                  {TOPICS[topic]}, {minutes} min read
                 </span>
               </Rise>
             </li>
           ))}
         </ul>
-        {POSTS_ARE_DEMO && (
-          <Rise>
-            <Demo />
-          </Rise>
-        )}
         <Go href="/blog">Read the blog</Go>
       </>
     ),
@@ -229,12 +226,10 @@ export const THINGS: Record<string, Thing> = {
     Body: () => (
       <>
         <ul className="room-list">
-          {TIMELINE.slice(0, 3).map(({ id, period, role, demo }) => (
+          {TIMELINE.slice(0, 3).map(({ id, period, role }) => (
             <li key={id}>
               <Rise className="room-post">
-                <span>
-                  {period} {demo && <Demo />}
-                </span>
+                <span>{period}</span>
                 <b>{role}</b>
               </Rise>
             </li>
