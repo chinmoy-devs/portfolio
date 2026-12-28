@@ -37,6 +37,19 @@ export const PROJECTS: Project[] = [
     dark: ['#33040a', '#ffe2df', '#ff6b6f'],
   },
   {
+    id: 'dotola',
+    name: 'Dotola',
+    category: 'Fashion',
+    tagline: 'A house of cloth with two floors',
+    description:
+      'A clothing house you walk through: saris and wedding wear downstairs, panjabis and suits upstairs. 24 garments are cut from paper patterns and sewn while you watch. Open one to see its fabric, colours, sizes and threads. No photos.',
+    tags: [...STORY, 'GLSL', 'Blender'],
+    type: '3D clothing shop',
+    demoUrl: 'https://dotola.vercel.app/',
+    light: ['#f4ead3', '#2b120f', '#9c1530'],
+    dark: ['#211512', '#f8edd8', '#e3bd6c'],
+  },
+  {
     id: 'hirok',
     name: 'Hirok',
     category: 'Fashion',

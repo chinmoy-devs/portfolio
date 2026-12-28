@@ -10,6 +10,7 @@ import sharp from 'sharp';
 
 const SHOTS = {
   suto: ['suto-gules', 0, 0.1, 0.7],
+  dotola: ['dotola', 0, 0.306, 0.8125],
   spark: ['spark-beige-omega', 0, 0.46, 0.7],
   hirok: ['hirok-lilac', 0, 0.7, 0.82],
   'beyond-the-sky': ['beyond-the-sky-theta', 0, 0.34, 0.94],
@@ -61,7 +62,8 @@ for (const id of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(S
   await wait(14000);
   for (const [i, place] of places.entries()) {
     await run(`scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * ${place})`);
-    await wait(5000);
+    // Some stories load the next room only now
+    await wait(14000);
     const { data } = await send('Page.captureScreenshot', { format: 'png' });
     await sharp(Buffer.from(data, 'base64')).webp({ quality: 84 }).toFile(`public/projects/${id}-${i + 1}.webp`);
   }
