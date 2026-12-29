@@ -337,7 +337,9 @@
 }
 .hero-actions {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
 }
 .hero-actions .button {
   min-height: 46px;
@@ -347,6 +349,28 @@
 .hero-socials {
   display: flex;
   margin-left: -6px;
+}
+
+/* All three buttons stay on one line on a phone */
+@media (max-width: 559px) {
+  .hero-actions {
+    gap: 6px;
+  }
+  .hero-actions .button {
+    gap: 6px;
+    padding: 0 12px;
+    font-size: 15px;
+  }
+  .hero-actions .button:not([download]) svg {
+    display: none;
+  }
+  .hero-cv-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 @media (max-width: 767px) and (max-height: 720px) {
@@ -417,8 +441,7 @@
     font-size: clamp(16px, 1.15vw, 19px);
   }
   .hero-actions {
-    flex-wrap: wrap;
-    gap: 8px;
+    justify-content: flex-start;
   }
   .hero-actions .button {
     min-height: 52px;

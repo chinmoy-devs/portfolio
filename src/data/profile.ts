@@ -25,7 +25,7 @@ export const PROFILE = {
   github: 'https://github.com/chinmoy-devs',
   linkedin: 'https://www.linkedin.com/in/chinmoy-datta-priom-7808603a5/',
   /** Put cv.pdf in /public and write '/cv.pdf' here: the Download CV button then appears. */
-  cv: null as string | null,
+  cv: '/cv.pdf' as string | null,
 };
 
 /** The cable has a drawing for each of these, in this order: see cableShapes.ts. */

@@ -215,7 +215,9 @@ export function Hero() {
             {PROFILE.cv && (
               <a href={PROFILE.cv} download="Chinmoy_Datta_CV.pdf" className="button button-line">
                 <Download size={19} aria-hidden="true" />
-                Download CV
+                <span>
+                  <span className="hero-cv-word">Download </span>CV
+                </span>
               </a>
             )}
           </div>
